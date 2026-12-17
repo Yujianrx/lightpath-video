@@ -1,6 +1,9 @@
 # 光迹科普 · Lightpath Video
 
-用可编辑分镜制作中文科普动画。Codex 协助整理选题和脚本，本地渲染器把每句旁白与动态图解、字幕和章节对齐。
+给老板和运营团队用的中文经营科普动画工具。Codex 协助整理选题和脚本，本地渲染器把每句旁白与动态图解、字幕和章节对齐。
+
+
+默认栏目名为「系统看经营」，画面采用黑底动态点阵和线条插画，用紫色突出重点，栏目名和风格都可按需调整。
 
 ## 八折促销，多卖五成，划算吗？
 
@@ -26,40 +29,11 @@
 
 **制作边界**　命令行读取结构化分镜。原始表格和长文需要先整理成数据、镜头和解说。内置图解适合解释数字、流程和机制。定制插画需要编写 Python 绘图代码，当前没有自动实拍生成、人物口型同步或竖屏重排功能。导出前仍需人工核对事实、读音和画面。
 
-## 如何复现演示
-
-在配置好下方环境后执行。若已有同名工程，跳过第一行。示例通过 `--art` 执行本地 Python 脚本，请先确认代码可信。
-
-```powershell
-python scripts/studio.py new work/coffee --sample coffee
-python scripts/studio.py check work/coffee --art
-python scripts/studio.py review work/coffee --art
-python scripts/studio.py render work/coffee --art
-```
-
-成片在 `work/coffee/render/episode.mp4`。首页演示对三句旁白末尾的杂音做了人工清理，重新合成时音色、停顿和片长可能略有差异。只看分镜时，可在 `review` 后加 `--rough`，查看 `work/coffee/rough/shots/`。把命令中的 `coffee` 换成 `team` 可复现[客服案例](docs/team.png)。
-
-修改这个案例时，需同时检查 `episode.json` 的数据、假设和解说，以及 `art.py` 中的数字、标签和逐句动画。只改售价不会自动重写旁白。
-
-## 配音要点
-
-- **固定主播**　样片使用随附的合成男声参考音。自定义 `voice_style` 会停用默认参考音。需要统一音色时，显式指定同一份已授权的 `voice_ref`。
-- **分开写和读**　字幕可写“营收涨了 20%”，用 `read` 指定“营收涨了百分之二十”。重音和情绪放在独立字段，尤其留意金额、折扣和多音字。
-- **先听再导出**　试听开场、关键计算与收尾。音色和情绪可能逐句变化。修正漏读或停顿后重新生成音轨、字幕和视频，保持三者同步。
-
-[配音示例与交付检查](docs/narration.md) · [分镜与参数](references/format.md) · [事实核对](references/story.md)
-
-## 在 Codex 中使用
-
-将仓库放在 Codex 的技能目录下，文件夹命名为 `lightpath-video`。首次使用先按下文准备环境。之后可以直接提出制作要求。
-
-> 用光迹科普做一条约 90 秒的经营科普。假设咖啡原价 20 元，单杯变动成本 12 元，每天卖 100 杯。打八折后每天卖 150 杯。先让观众猜营业额和边际贡献怎么变，再用动画算出追平原来贡献需要卖多少杯。标明是假设案例，交付视频、字幕和可编辑分镜。
-
-内置柱状图、流程图、因果回路、漏斗、存量图和重点画面。修改数字、解说或章节时，直接编辑工程中的 [分镜文件](assets/starter/episode.json)。需要专门的视觉表达时，可以用 [art.py](assets/coffee/art.py) 编写绘图逻辑。
-
 ## 安装与预演
 
-以下命令在仓库根目录用 PowerShell 执行。准备 Python 3.12，并将 FFmpeg 和 ffprobe 加入 PATH。FFmpeg 需要支持 libx264 和 AAC。
+以下以 Windows 和 PowerShell 为例，所有命令均在仓库根目录执行。随附的自动配音安装脚本目前仅提供 Windows x64 版 audio.cpp。
+
+准备 Python 3.12，并将 FFmpeg 和 ffprobe 加入 PATH。FFmpeg 需要支持 libx264 和 AAC。
 
 ```powershell
 python scripts/prepare.py --no-speech
@@ -84,13 +58,6 @@ python scripts/studio.py render work/episode
 
 `review` 会准备全片音轨、字幕和每个镜头的关键帧。先听读音、看断句，再执行 `render`。同一工程会复用已合成且内容和配音参数未变的语句。
 
-| `work/episode/render/` | 用途 |
-| --- | --- |
-| `episode.mp4` | 带画面字幕、旁白和章节的成片，H.264 / AAC |
-| `captions.srt` | 单独上传或编辑的字幕 |
-| `voice.wav` | 检查旁白节奏和停顿 |
-| `shots/`、`review.json` | 检查构图、字幕阅读速度和章节宽度 |
-
 ### 语音模型与本地文件
 
 | 组件 | 作用 | 获取方式 |
@@ -102,5 +69,45 @@ python scripts/studio.py render work/episode
 模型和推理程序存放在仓库之外。安装脚本下载时会校验 SHA-256。默认目录为 `$HOME\.codex\runtimes\lightpath-video\voxcpm2`。安装完成后，旁白合成、Skia 绘图和 FFmpeg 编码均在本机完成。画面由代码绘制，无需视频生成模型。
 
 **使用自己的录音**时，给每句解说指定工程内的 `audio` 文件即可跳过模型安装。只设置 `voice_ref` 仍需模型合成旁白。请使用已获授权的录音。详见[配音与分镜格式](references/format.md)。
+
+## 在 Codex 中使用
+
+将仓库放在 Codex 的技能目录下，文件夹命名为 `lightpath-video`。完成上面的安装后，就可以直接提出制作要求。
+
+> 用光迹科普做一条约 90 秒的经营科普。假设咖啡原价 20 元，单杯变动成本 12 元，每天卖 100 杯。打八折后每天卖 150 杯。先让观众猜营业额和边际贡献怎么变，再用动画算出追平原来贡献需要卖多少杯。标明是假设案例，交付视频、字幕和可编辑分镜。
+
+内置柱状图、流程图、因果回路、漏斗、存量图和重点画面。修改数字、解说或章节时，直接编辑工程中的 [分镜文件](assets/starter/episode.json)。需要专门的视觉表达时，可以用 [art.py](assets/coffee/art.py) 编写绘图逻辑。
+
+## 如何复现演示
+
+先完成上面的安装与预演，并装好配音组件。若已有同名工程，跳过第一行。示例通过 `--art` 执行本地 Python 脚本，请先确认代码可信。
+
+```powershell
+python scripts/studio.py new work/coffee --sample coffee
+python scripts/studio.py check work/coffee --art
+python scripts/studio.py review work/coffee --art
+python scripts/studio.py render work/coffee --art
+```
+
+成片在 `work/coffee/render/episode.mp4`。首页演示对三句旁白末尾的杂音做了人工清理，重新合成时音色、停顿和片长可能略有差异。只看分镜时，可在 `review` 后加 `--rough`，查看 `work/coffee/rough/shots/`。把命令中的 `coffee` 换成 `team` 可复现[客服案例](docs/team.png)。
+
+修改这个案例时，需同时检查 `episode.json` 的数据、假设和解说，以及 `art.py` 中的数字、标签和逐句动画。只改售价不会自动重写旁白。
+
+## 配音要点
+
+- **固定主播**　样片使用随附的合成男声参考音。自定义 `voice_style` 会停用默认参考音。需要统一音色时，显式指定同一份已授权的 `voice_ref`。
+- **分开写和读**　字幕可写“营收涨了 20%”，用 `read` 指定“营收涨了百分之二十”。重音和情绪放在独立字段，尤其留意金额、折扣和多音字。
+- **先听再导出**　试听开场、关键计算与收尾。音色和情绪可能逐句变化。修正漏读或停顿后重新生成音轨、字幕和视频，保持三者同步。
+
+[配音示例与交付检查](docs/narration.md) · [分镜与参数](references/format.md) · [事实核对](references/story.md)
+
+## 交付说明
+
+| `work/episode/render/` | 用途 |
+| --- | --- |
+| `episode.mp4` | 带画面字幕、旁白和章节的成片，H.264 / AAC |
+| `captions.srt` | 单独上传或编辑的字幕 |
+| `voice.wav` | 检查旁白节奏和停顿 |
+| `shots/`、`review.json` | 检查构图、字幕阅读速度和章节宽度 |
 
 [技能说明](SKILL.md) · [安装、依赖与素材授权](references/production.md)
