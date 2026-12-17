@@ -1,0 +1,120 @@
+{
+  "title": "咖啡打八折，多卖五十杯，划算吗？",
+  "series": "系统看经营",
+  "note": "咖啡店假设案例",
+  "speed": 1.08,
+  "chime": true,
+  "data": {
+    "regular": 20,
+    "promo": 16,
+    "cost": 12,
+    "usualUnits": 100,
+    "dealUnits": 150
+  },
+  "sources": [
+    {
+      "title": "OpenStax《管理会计》3.1，单位边际贡献与固定成本",
+      "url": "https://openstax.org/books/principles-managerial-accounting/pages/3-1-explain-contribution-margin-and-calculate-contribution-margin-per-unit-contribution-margin-ratio-and-total-contribution-margin"
+    }
+  ],
+  "assumptions": [
+    "虚构的单品、单店、单日案例。假设品牌承担全部折扣，每杯变动成本和每日固定成本不变，暂不计额外活动费、连带购买和跨期影响。",
+    "20 元×100 杯→16 元×150 杯。营收从 2000 增至 2400 元，边际贡献从 800 降至 600 元。追平 800 元需卖 200 杯。这里的追平指回到原贡献水平。",
+    "销量增加为案例设定。两组数字仅用于演示计算，无法由此推断折扣带来的真实增量。"
+  ],
+  "scenes": [
+    {
+      "chapter": "看结果",
+      "view": "store",
+      "lines": [
+        {
+          "text": "今天，店里多卖了五十杯咖啡。",
+          "delivery": "铺垫",
+          "emphasis": "五十杯"
+        },
+        {
+          "text": "这场八折促销，你觉得划算吗？",
+          "delivery": "提问"
+        }
+      ],
+      "lead": 0.35,
+      "tail": 0.22
+    },
+    {
+      "chapter": "看结果",
+      "view": "compare",
+      "lines": [
+        {
+          "text": "营业额，确实多了四百块。",
+          "delivery": "铺垫",
+          "pause": 0.4,
+          "emphasis": "四百块"
+        },
+        {
+          "text": "可一天的边际贡献，反而少了两百块。",
+          "delivery": "转折",
+          "pause": 0.48,
+          "emphasis": "少了"
+        }
+      ],
+      "lead": 0.35,
+      "tail": 0.22
+    },
+    {
+      "chapter": "算一杯",
+      "view": "unit",
+      "lines": [
+        {
+          "text": "咱们拆开一杯看。",
+          "delivery": "讲解"
+        },
+        {
+          "text": "原价二十，扣掉十二块的变动成本，",
+          "delivery": "讲解",
+          "pause": 0.09
+        },
+        {
+          "text": "一杯还剩八块。",
+          "delivery": "讲解",
+          "pause": 0.37,
+          "emphasis": "八块"
+        },
+        {
+          "text": "打完折，一杯卖十六。",
+          "delivery": "讲解"
+        },
+        {
+          "text": "成本没变，一杯就只剩四块了。",
+          "delivery": "转折",
+          "emphasis": "四块"
+        }
+      ],
+      "lead": 0.35,
+      "tail": 0.22
+    },
+    {
+      "chapter": "算一天",
+      "view": "target",
+      "lines": [
+        {
+          "text": "原来卖一百杯，贡献八百块。",
+          "delivery": "讲解"
+        },
+        {
+          "text": "现在要追平，得卖多少杯？",
+          "delivery": "提问",
+          "pause": 0.6
+        },
+        {
+          "text": "整整两百杯。",
+          "delivery": "落点",
+          "pause": 0.8,
+          "emphasis": "两百杯"
+        }
+      ],
+      "lead": 0.35,
+      "tail": 0.22
+    }
+  ],
+  "theme": "espresso"
+}

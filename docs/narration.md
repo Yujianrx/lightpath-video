@@ -1,5 +1,7 @@
 # 配音与成片验收
 
+下表以默认的 VoxCPM2 环境为例。若想用其他引擎，请先查看[语音模型预设](voices.md)。另可[逐镜试听](../references/direction.md)或[导入转写复核](timing.md)。
+
 ## 先选声音来源
 
 | 需求 | 工程设置 | 需要 VoxCPM2 |

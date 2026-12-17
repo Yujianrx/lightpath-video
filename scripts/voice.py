@@ -14,6 +14,7 @@ FPS = 30
 STRIDE = HZ // FPS
 
 import tempfile
+import backends, branding, quality
 from prepare import ENGINE, WEIGHTS, MODEL_SHA, RELEASE, voice_ready
 
 DEFAULT_STYLE="三十五岁左右的男声，声音浑厚明亮有磁性，像面对餐饮老板分享经验，普通话，自信热情，口语自然"
@@ -129,6 +130,8 @@ def synthesize(spec,base,cache,plan):
     style,seed,steps,reference=voice_settings(spec,base)
     spoken=list(dict.fromkeys(req for chunks in plan.values() for req,gap in chunks))
     if not spoken:return {}
+    if backends.engine(spec)!="voxcpm2":
+        return backends.optional_voice(spec,cache,spoken,style,seed,reference,convert_generated)
     def make_id(*params):
         return hashlib.sha256(json.dumps(["vox2-direction-1",RELEASE,MODEL_SHA,style,seed,steps,*params],ensure_ascii=False).encode()).hexdigest()
     if reference:
@@ -161,18 +164,23 @@ def synthesize(spec,base,cache,plan):
             log=proc.stdout.decode('utf8',errors='replace')
             if proc.returncode: raise RuntimeError("VoxCPM2 执行失败\n"+log[-2500:])
             for k,request in enumerate(todo):
-                s,_,_,speed=request
                 wav=dest/f"s{k}.wav"
                 if not wav.is_file(): raise RuntimeError("VoxCPM2 未输出配音\n"+log[-2000:])
-                data=subprocess.check_output(["ffmpeg","-v","error","-i",str(wav),"-ac","1",
-                    "-af",f"atempo={speed}" if speed!=1 else "anull","-ar",str(HZ),"-f","f32le","-"])
-                samples=clean(np.frombuffer(data,"<f4"))
-                if len(samples)/HZ>max(9,len(s)*.65) or len(re.findall(r"[\u3400-\u9fff]",s))*HZ/len(samples)>10:
-                    raise ValueError(f"配音长度异常，请拆句或调整 read。{s}")
-                save_wave(wav,samples)
+                duration=convert_generated(wav,request)
                 wav.replace(result[request])
-                print(f"  {off+k+1}/{len(missing)}  {len(samples)/HZ:.2f}s",flush=True)
+                print(f"  {off+k+1}/{len(missing)}  {duration:.2f}s",flush=True)
     return result
+
+def convert_generated(wav,request):
+    s,_,_,speed=request
+    data=subprocess.check_output(["ffmpeg","-v","error","-i",str(wav),"-ac","1",
+        "-af",f"atempo={speed}" if speed!=1 else "anull","-ar",str(HZ),"-f","f32le","-"])
+    samples=clean(np.frombuffer(data,"<f4"))
+    duration=len(samples)/HZ
+    if duration>max(9,len(s)*.65) or len(re.findall(r"[\u3400-\u9fff]",s))/duration>10:
+        raise ValueError(f"配音长度异常，请拆句或调整 read。{s}")
+    save_wave(wav,samples)
+    return duration
 
 def save_wave(path, values):
     with wave.open(str(path),"wb") as w:
@@ -192,42 +200,71 @@ def clean(a):
     a*=min(0.121/max(.0001,level),1.30/max(.0001,float(np.max(abs(a)))))
     return np.tanh(a)*.98
 
+# Opt-in acting direction. Keep the voice identity fixed across the scene.
+# The rate is an absolute ffmpeg atempo ratio. The pause is in seconds.
+DELIVERIES = {
+    "提问": ("像和熟悉的店长聊天，真心好奇，尾音微微上扬", 1.01, .42),
+    "铺垫": ("带一点笑意，轻快地分享一个好消息", 1.06, .23),
+    "讲解": ("平静耐心，咬字清楚，像在一起算账", 1.00, .20),
+    "转折": ("声音收低，带一点惋惜，语气克制", .96, .38),
+    "落点": ("沉稳笃定，数字说清楚，句尾干净落下", .95, .44),
+}
+
 def line_info(row):
     x={"text":row} if isinstance(row,str) else row
     if not isinstance(x,dict) or not isinstance(x.get("text"),str) or not x["text"].strip() or "\n" in x["text"]: raise ValueError("请为每句填写单行字幕 text")
+    if "delivery" in x:
+        name=x["delivery"]
+        if not isinstance(name,str) or name not in DELIVERIES:
+            raise ValueError("delivery 可选 "+ "、".join(DELIVERIES))
+        if x.get("audio"):
+            raise ValueError("已录制的 audio 无法重演，请去掉 delivery 并直接设置 pause")
+        emotion,speed,pause=DELIVERIES[name]
+        x={"emotion":emotion,"speed":speed,"pause":pause,**x}
     if not 0 <= float(x.get("pause",.15)) <= 20: raise ValueError("pause 秒数超出范围")
+    if "sync" in x:
+        quality.validate_sync(x, _body(x.get("read",x["text"])))
     return x
 
 def timestamp(f):
     ms=round(f*1000/FPS)
     return f"{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}"
 
-def build(spec,base,out,draft=False):
+def build(spec,base,out,draft=False,*,asr=False,transcript=None):
     out.mkdir(exist_ok=True,parents=True)
     cache=base/".voice-cache"
     if not draft: cache.mkdir(exist_ok=True)
     plan=plan_delivery(spec)
-    generated={} if draft else synthesize(spec,base,cache,plan)
-    cues=[]; audio=[]; panels=[]; chapters=[]; pos=0
+    generated={} if draft or not plan else synthesize(spec,base,cache,plan)
+    brand=branding.options(spec)
+    engine=backends.engine(spec)
+    cues=[]; audio=[]; panels=[]; chapters=[]; items=[]
+    pos=branding.IN_FRAMES if brand else 0
     for i,scene in enumerate(spec["scenes"]):
         chapter=scene["chapter"]
         changed=not chapters or chapters[-1]["name"]!=chapter
-        if changed: chapters.append(dict(name=chapter,start=pos))
+        if changed: chapters.append(dict(name=chapter,start=pos if chapters else 0))
         start=pos
         pos+=round(FPS*float(scene.get("lead",.44 if changed else .29)))
         local=[]
         for j,raw in enumerate(scene["lines"]):
             line=line_info(raw)
             text=line["text"].strip()
+            spans=[]; flags=[]
+            key=line.get("sync",line.get("emphasis") or None)
             if line.get("audio"):
                 fp=(base/line["audio"]).resolve()
-                if not fp.is_file(): raise FileNotFoundError(fp)
+                if not fp.is_relative_to(base.resolve()) or not fp.is_file(): raise FileNotFoundError(fp)
                 buffer=subprocess.check_output(["ffmpeg","-v","error","-i",str(fp),"-ac","1","-ar",str(HZ),"-f","f32le","-"])
-                samples=clean(np.frombuffer(buffer,"<f4"))
+                unprocessed=np.frombuffer(buffer,"<f4")
+                samples=clean(unprocessed)
+                flags.extend(quality.diagnostics(unprocessed,HZ))
+                spans.append((_body(line.get("read",text)),0,len(samples)/HZ))
                 src="recording"
             else:
-                src="rough" if draft else "VoxCPM2"
+                src="rough" if draft else backends.ENGINES[engine]["name"]
                 pieces=[]
+                elapsed=0
                 for req,gap in plan[i,j]:
                     if draft:
                         samples=np.zeros(round(HZ*max(.45,len(req[0])/(5*req[3]))),np.float32)
@@ -236,24 +273,38 @@ def build(spec,base,out,draft=False):
                             if (data.getframerate(),data.getsampwidth(),data.getnchannels())!=(HZ,2,1):
                                 raise ValueError("语音缓存格式错误")
                             samples=np.frombuffer(data.readframes(data.getnframes()),"<i2").astype(np.float32)/32768
+                    if not draft: flags.extend(quality.diagnostics(samples,HZ))
+                    if key is None and req[2]:key=req[2]
+                    spans.append((req[0],elapsed/HZ,len(samples)/HZ))
                     pieces.append(samples)
                     if gap: pieces.append(np.zeros(round(HZ*gap),np.float32))
+                    elapsed+=len(samples)+round(HZ*gap)
                 samples=np.concatenate(pieces)
             end=pos+math.ceil(len(samples)/STRIDE)
             cue=dict(text=text,start=pos,end=end,source=src)
             if (i,j) in plan:
                 cue["delivery"]=[dict(read=key[0],emotion=key[1],emphasis=key[2],speed=key[3],pause=gap) for key,gap in plan[i,j]]
+            items.append((cue,key,spans,flags))
             local.append(cue); cues.append(cue)
             audio.append((pos*STRIDE,samples))
             pos=end+round(FPS*float(line.get("pause",.14)))
         pos+=round(FPS*float(scene.get("tail",.65 if i==len(spec["scenes"])-1 else .33)))
         panels.append(dict(view=scene["view"],start=start,end=pos,lines=local,chapter=chapter))
         print(f"{i+1:02d}  {chapter}  {scene['view']}  {(pos-start)/FPS:.2f}s",flush=True)
+    if asr:
+        transcript=backends.transcribe(audio,save_wave)
+    quality.annotate(items,transcript,FPS)
+    if transcript is not None:
+        (out/"words.json").write_text(json.dumps(transcript,ensure_ascii=False,indent=2),encoding="utf8")
+    if brand:pos+=branding.OUT_FRAMES
     mix=np.zeros(pos*STRIDE,np.float32)
     for where,s in audio: mix[where:where+len(s)]=s
+    if brand and brand["sound"] and not draft:
+        branding.signature(mix,HZ,STRIDE)
     if not draft and spec.get("chime",True):
         # A short, original two-note transition. No music samples.
         for n,c in enumerate(chapters):
+            if brand and n==0:continue
             for j,f in enumerate((392,587.33)):
                 k=c["start"]*STRIDE+j*3650
                 t=np.arange(min(len(mix)-k,int(.54*HZ)))/HZ
@@ -261,6 +312,7 @@ def build(spec,base,out,draft=False):
     save_wave(out/"voice.wav",mix)
     (out/"captions.srt").write_text("\n".join(f"{k}\n{timestamp(c['start'])} --> {timestamp(c['end'])}\n{c['text']}\n" for k,c in enumerate(cues,1)),encoding="utf8")
     track=dict(title=spec["title"],fps=FPS,frames=pos,chapters=chapters,panels=panels)
+    if brand:track["brand"]=brand
     (out/"timing.json").write_text(json.dumps(track,ensure_ascii=False,indent=2),encoding="utf8")
     return track
 

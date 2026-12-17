@@ -1,5 +1,7 @@
 # 工程约定
 
+默认横屏和原有选项继续可用。新工程可选用[主题、逐句语气、画幅与片头片尾](direction.md)、[语音模型预设](../docs/voices.md)和[词时间戳与复听检查](../docs/timing.md)。
+
 工程为独立目录，文件使用 UTF-8。`episode.json` 决定内容、素材和时间线。只读原始材料，复用已确认的真实数字。可从 `assets/starter` 复制骨架，`assets/coffee` 和 `assets/team` 是带插画的可编辑案例。样片的图示与旁白按句绑定，更换内容时同步修改 `art.py` 中的文字、数值、动画与检查。
 
 ```json

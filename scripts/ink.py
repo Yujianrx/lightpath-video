@@ -5,6 +5,7 @@ from contextlib import contextmanager
 import math, random
 import skia as s
 import numpy as np
+import themes
 
 PAPER="#F4F4FF"
 LILAC="#B69AFF"
@@ -40,8 +41,14 @@ def sheet(w,h):
     return data,surface
 
 class Brush:
-    def __init__(self,canvas,accent=VIOLET):
+    def __init__(self,canvas,accent=VIOLET,theme="classic"):
         self.c=canvas;self.key=accent;self.op=1
+        self.palette=themes.get_theme(theme)
+        self._colours=themes.replacements(theme)
+    def resolve(self,h):
+        return self._colours.get(h,h)
+    def blend(self,a,b,k):
+        return tone(self.resolve(a),self.resolve(b),k)
     @contextmanager
     def pose(self,x=0,y=0,k=1,angle=0,opacity=1):
         before=self.op
@@ -52,7 +59,7 @@ class Brush:
         try: yield self
         finally:self.c.restore();self.op=before
     def pen(self,h,a=1,w=0):
-        p=s.Paint(AntiAlias=True,Color=color(h,a*self.op))
+        p=s.Paint(AntiAlias=True,Color=color(self.resolve(h),a*self.op))
         if w:
             p.setStyle(s.Paint.kStroke_Style);p.setStrokeWidth(w);p.setStrokeCap(s.Paint.kRound_Cap);p.setStrokeJoin(s.Paint.kRound_Join)
         return p
@@ -78,11 +85,13 @@ class Brush:
         self.c.drawPath(path,self.pen(h,a,w))
     def glow(self,x,y,r,h=VIOLET,a=.5):
         if r<=0 or a*self.op<.001:return
+        h=self.resolve(h)
         p=s.Paint(AntiAlias=True)
         p.setShader(s.GradientShader.MakeRadial((x,y),r,[color(h,a*self.op*f) for f in [1,.37,.08,0]],[0,.38,.74,1]))
         self.c.drawCircle(x,y,r,p)
     def grad(self,x,y,b,d,h1,h2,r=0,a=1,vertical=False):
         if b<=0 or d<=0:return
+        h1,h2=self.resolve(h1),self.resolve(h2)
         p=s.Paint(AntiAlias=True)
         p.setShader(s.GradientShader.MakeLinear([(x,y),(x,y+d) if vertical else (x+b,y)],[color(h1,a*self.op),color(h2,a*self.op)]))
         self.c.drawRoundRect(s.Rect.MakeXYWH(x,y,b,d),r,r,p)
@@ -113,10 +122,18 @@ class Stage:
         return (self.n-self.lines[k]["start"])/30
     def at(self,k,duration=.52,delay=0):
         return ease((self.since(k)-delay)/duration)
+    def hit(self,k,duration=.42,delay=0,fallback=0):
+        """Start an animation at the sync word; fallback is relative to cue start."""
+        if k>=len(self.lines):return 0
+        cue=self.lines[k]
+        at=cue.get("hit",cue["start"]+30*fallback)
+        return ease(((self.n-at)/30-delay)/duration)
     def enter(self,duration=.55,delay=0): return ease((self.t-delay)/duration)
     def by(self,k):
         if k>=len(self.lines):return 0
-        return sat((self.n-self.lines[k]["start"])/max(1,self.lines[k]["end"]-self.lines[k]["start"]))
+        cue=self.lines[k]
+        start=cue.get("hit",cue["start"])
+        return sat((self.n-start)/max(1,cue["end"]-start))
 
 def badge(d,x,y,scale=1,phase=0):
     with d.pose(x,y,scale,-30):
@@ -126,14 +143,17 @@ def badge(d,x,y,scale=1,phase=0):
         d.star(33*math.cos(phase),16*math.sin(phase),9,SEA)
 
 class Background:
-    def __init__(self,w,h,key):
+    def __init__(self,w,h,key,theme="classic"):
         self.w=w;self.h=h
-        surf=s.Surface(w,h);c=surf.getCanvas();c.scale(w/1920,w/1920)
-        d=Brush(c,key);c.clear(color("#06070F"))
-        d.glow(1390,425,794,"#452784",.37)
-        d.glow(285,795,660,"#132A4E",.32)
-        for j in range(1,22):
-            for i in range(1,40):
+        self.theme=theme
+        self.key=key
+        self.vw,self.vh=(1080,1920) if h>w else (1920,1080)
+        surf=s.Surface(w,h);c=surf.getCanvas();c.scale(w/self.vw,h/self.vh)
+        d=Brush(c,key,theme);c.clear(color(d.palette.background))
+        d.glow(1390*self.vw/1920,425*self.vh/1080,794,"#452784",.37)
+        d.glow(285*self.vw/1920,795*self.vh/1080,660,"#132A4E",.32)
+        for j in range(1,40 if h>w else 22):
+            for i in range(1,22 if h>w else 40):
                 x=i*48;y=j*48
                 d.disc(x,y,1.4,"#857FB4",.14+.18*((i+3*j)%5==0))
         self.bg=surf.makeImageSnapshot()
@@ -141,19 +161,19 @@ class Background:
         self.dust=[(rng.randrange(1900),rng.uniform(2,7),rng.randint(1,3)) for _ in range(24)]
     def draw(self,d,sec):
         d.c.save()
-        d.c.scale(1920/self.w,1920/self.w)
+        d.c.scale(self.vw/self.w,self.vh/self.h)
         d.c.drawImage(self.bg,0,0)
         d.c.restore()
         wave=[[],[],[],[]]
         for i in range(85):
             x=i*24-38+((sec*8)%24)
             for j in range(7):
-                y=775+j*24+48*math.sin(x*.0038+j*.22+sec*.44)+10*math.sin(x*.014-sec*.5)
+                y=self.vh-305+j*24+48*math.sin(x*.0038+j*.22+sec*.44)+10*math.sin(x*.014-sec*.5)
                 wave[(i+2*j)%4].append((x,y))
         for b,points in enumerate(wave):
             d.c.drawPoints(s.Canvas.kPoints_PointMode,points,d.pen("#9A80F8",.12+b*.035,3.5))
         for x,rate,r in self.dust:
-            d.disc((x+sec*rate)%1920,120+(x*53%710),r,"#C8B9FA",.32+.16*math.sin(sec*1.22+x))
+            d.disc((x+sec*rate)%self.vw,120+(x*53%(self.vh-370)),r,"#C8B9FA",.32+.16*math.sin(sec*1.22+x))
 
 def chrome(d,st,spec):
     n=st.n;total=st.plan["frames"]

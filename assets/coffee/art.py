@@ -277,3 +277,106 @@ def finish(d,st,v):
             d.txt(0,169+14*(1-two),"下次还会来吗？",95,SEA,a=two)
 
 VIEWS={"cafe":cafe,"split":split,"result":result,"cycle":cycle,"trial":trial,"finish":finish}
+
+
+def tall_cafe(d,st,v):
+    shop(d,540,887,.96+.1*st.enter(.6),st.t,d.key)
+    d.txt(540,297,"全场八折",106,LILAC,"center")
+    gain=st.at(1,.77,.4)
+    d.txt(540,478,f"销量 +{round(50*gain)}%",109,SEA,"center",st.at(1))
+    d.txt(540,1342,"划算吗？",100,PAPER,"center",st.at(2))
+
+
+def tall_split(d,st,v):
+    change=st.at(4,.94,.08)
+    price=20-round(4*change)
+    h=d.blend(LILAC,WARM,change)
+    cup(d,540,573-11*sin(st.t*1.6),.92,st.t,d.blend(d.key,WARM,change),-7+10*change)
+    d.txt(540,907,f"每杯售价 {price} 元",72,PAPER,"center")
+    for j in range(20):
+        x=104+44*j
+        d.rect(x,1010,36,96,d.palette.track,6)
+        if j<price:
+            col=d.blend(LILAC,SOFT,st.at(1)) if j<12 else h
+            d.rect(x,1010,36,96,col,6,st.enter(.4,.019*j))
+    d.txt(339,1208,"变动成本 12 元",51,SOFT,"center",st.at(1))
+    d.txt(786,1208,f"贡献 {price-12} 元",55,h,"center",st.at(2))
+    d.txt(540,1357,"先覆盖固定成本",46,PAPER,"center",st.at(3)*(1-change))
+    d.txt(540,1357,"单杯贡献减半",50,WARM,"center",st.at(5))
+
+
+def tall_result(d,st,v):
+    d.txt(540,270,"一天的边际贡献",78,PAPER,"center")
+    d.txt(310,412,"营收 +20%",53,SEA,"center",st.at(1))
+    d.txt(767,412,"贡献 −25%",53,WARM,"center",st.at(2))
+    for i,(label,n,amount,col,k) in enumerate([("原价",100,8,LILAC,0),("八折",150,4,WARM,2),("追平",200,4,SEA,3)]):
+        p=st.hit(k,.58)
+        with d.pose(90,604+i*292,opacity=st.at(1 if i==1 else k)):
+            d.txt(0,0,label,54,col)
+            d.txt(164,0,f"{n} 杯 × {amount} 元",46)
+            d.txt(898,-3,f"{n*amount} 元",72,col,"right",p)
+            d.rect(0,84,900,66,d.palette.track,8)
+            d.grad(0,84,900*n*amount/800*p,66,d.blend(INK,col,.47),col,8)
+
+
+def tall_cycle(d,st,v):
+    goal,cut,win,loss,more,end=[st.at(k) for k in range(1,7)]
+    d.txt(540,248,"团队为什么又想打折？",70,PAPER,"center",1-goal)
+    d.txt(540,248,"每日贡献目标 800 元",65,PAPER,"center",goal)
+    d.txt(540,743,"八折后只剩 600 元",73,WARM,"center",1-cut)
+    with d.pose(opacity=cut):
+        for y,name,h in [(467,"贡献缺口 200 元",WARM),(1107,"下一轮加大折扣",LILAC)]:
+            d.glow(540,y,263,h,.24)
+            d.rect(308,y-76,464,152,INK,55)
+            d.rect(308,y-76,464,152,h,55,1,4)
+            d.txt(540,y,name,50,h,"center")
+        arrow(d,(540,550),(540,1021),LILAC,5,cut,st.t*.5)
+        for j,(x,col,level,caption,sub) in enumerate([(140,SEA,win,"销量增加","缺口可能缩小"),(940,WARM,loss,"单杯贡献下降","缺口可能扩大")]):
+            with d.pose(opacity=level*(1-.34*more if j==0 else 1)):
+                path(d,[(540,1194),(540,1330),(x,1285),(x,1115)],st.t*.53,col,1)
+                path(d,[(x,666),(x,455),(x,460),((298 if not j else 782),467)],st.t*.53,col,1)
+                d.line(x,1116,x,940,col,5)
+                cx=233 if not j else 847
+                d.txt(cx,766,caption,48,col,"center")
+                d.txt(cx,856,sub,40,col,"center")
+        d.txt(540,1390,"销量补不上单杯损失",46,WARM,"center",more)
+        if end:d.signal(540,550+471*(st.since(6)*.65%1),13,WARM,end)
+
+
+def tall_trial(d,st,v):
+    r=st.at(1)
+    d.txt(540,258,"这次促销，值得继续吗？",69,PAPER,"center",1-r)
+    d.txt(540,258,"相近门店配对，随机分组",66,PAPER,"center",r)
+    for i,(name,col,price) in enumerate([("八折",LILAC,16),("原价",SEA,20)]):
+        y=620+i*539
+        p=st.at(i+2)
+        shop(d,340,y,.636,st.t+i,d.blend(SOFT,col,p))
+        d.txt(796,y-55,name,60,col,"center",p)
+        d.txt(796,y+49,f"{price} 元",80,PAPER,"center",p)
+    d.line(87,872,992,872,SOFT,2,.45*r)
+
+
+def tall_finish(d,st,v):
+    buy=st.at(2)
+    with d.pose(opacity=1-buy):
+        d.txt(540,280,"每店每天，促销多带来多少？",62,PAPER,"center")
+        for i,(name,value,col,p) in enumerate([
+                ("八折组","日均贡献变化",LILAC,st.enter()),
+                ("原价组","日均贡献变化",SEA,st.enter(.5,.7)),
+                ("额外费用","每店每日分摊",WARM,st.at(1,.48,.93))]):
+            y=538+i*302
+            with d.pose(opacity=p):
+                d.txt(136,y,name,58,col)
+                d.txt(942,y,value,47,PAPER,"right")
+                if i:d.line(484,y-151,596,y-151,PAPER,8,st.at(1))
+        d.txt(540,1360,"变化 = 活动期 − 活动前",48,SOFT,"center")
+    with d.pose(opacity=buy):
+        cup(d,540,785-11*sin(st.t*1.7),1.12,st.t,d.key,-7+10*st.at(4))
+        d.txt(540,292,"活动结束后",60,SOFT,"center",1-st.at(3))
+        d.txt(540,292,"今天多卖一杯",90,PAPER,"center",st.at(3))
+        d.txt(540,1283,"原价复购率",90,SEA,"center",1-st.at(3))
+        d.txt(540,1283,"下次还会来吗？",90,SEA,"center",st.at(4))
+
+
+PORTRAIT_VIEWS={"cafe":tall_cafe,"split":tall_split,"result":tall_result,
+                "cycle":tall_cycle,"trial":tall_trial,"finish":tall_finish}

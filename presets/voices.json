@@ -1,0 +1,23 @@
+{
+  "voxcpm2": {
+    "name": "VoxCPM2",
+    "model": "OpenBMB VoxCPM2 · Q8_0",
+    "source": "https://github.com/OpenBMB/VoxCPM"
+  },
+  "indextts25": {
+    "name": "IndexTTS 2.5",
+    "model": "IndexTeam/IndexTTS-2.5",
+    "source": "https://github.com/index-tts/index-tts",
+    "python": "LIGHTPATH_INDEX_PYTHON",
+    "path": "LIGHTPATH_INDEX_MODEL",
+    "emotion_strength": 0.55
+  },
+  "qwen3": {
+    "name": "Qwen3-TTS",
+    "model": "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+    "source": "https://github.com/QwenLM/Qwen3-TTS",
+    "python": "LIGHTPATH_QWEN_PYTHON",
+    "path": "LIGHTPATH_QWEN_MODEL",
+    "speaker": "Uncle_Fu"
+  }
+}

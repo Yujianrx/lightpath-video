@@ -44,14 +44,15 @@ def heading(d,st,v):
     d.rect(118,253,105*st.enter(),6,d.key,4)
     
 def appear(st,k):
-    return st.at(k,.52,-.19) if k<len(st.lines) else st.enter(.6,.25*k)
+    return st.hit(k,.52,0,-.19) if k<len(st.lines) else st.enter(.6,.25*k)
 
 def focus(d,st,v):
     p=st.enter(.7)
     d.glow(960,445,528,d.key,.24)
     badge(d,960,295,1.56+st.u*.12,st.t*.83)
     d.txt(960,483+40*(1-p),v["headline"],119,PAPER,"center",p,limit=1640)
-    d.txt(960,643,v.get("detail",""),55,LILAC,"center",st.enter(.5,.45),limit=1610)
+    reveal=st.hit(0,.4) if "hit" in st.lines[0] else st.enter(.5,.45)
+    d.txt(960,643,v.get("detail",""),55,LILAC,"center",reveal,limit=1610)
 
 def bars(d,st,v):
     heading(d,st,v)
@@ -65,7 +66,7 @@ def bars(d,st,v):
         col=WARM if val<0 else (SEA if j==len(rows)-1 else LILAC)
         length=val*k*p
         d.txt(108,y,name,41,limit=317)
-        d.grad(min(zero,zero+length),y-30,abs(length),60,tone(INK,col,.56),col,8)
+        d.grad(min(zero,zero+length),y-30,abs(length),60,d.blend(INK,col,.56),col,8)
         d.txt(1810,y,f"{val:,}"+unit,51,col,"right",p,limit=259)
         
 def funnel(d,st,v):
@@ -74,10 +75,10 @@ def funnel(d,st,v):
     for i,(name,n) in enumerate(rows):
         y=288+(i+.5)*step;p=appear(st,i)
         width=925*n/first*p
-        col=tone(LILAC,SEA,i/(len(rows)-1))
+        col=d.blend(LILAC,SEA,i/(len(rows)-1))
         d.txt(115,y,name,44,limit=335)
         d.rect(490,y-31,925,62,"#191929",7)
-        d.grad(490,y-31,width,62,tone(INK,col,.5),col,7)
+        d.grad(490,y-31,width,62,d.blend(INK,col,.5),col,7)
         d.txt(1470,y,f"{n:,}",45,PAPER,a=p,limit=176)
         rate="—" if i==0 or not rows[i-1][1] else f"{100*n/rows[i-1][1]:.1f}%"
         d.txt(1805,y,rate,39,col,"right",p,limit=154)

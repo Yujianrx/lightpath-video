@@ -2,8 +2,9 @@
 
 给老板和运营团队用的中文经营科普动画工具。Codex 协助整理选题和脚本，本地渲染器把每句旁白与动态图解、字幕和章节对齐。
 
-
 默认栏目名为「系统看经营」，画面采用黑底动态点阵和线条插画，用紫色突出重点，栏目名和风格都可按需调整。
+
+[试色与试听](references/direction.md) · [选择语音模型](docs/voices.md) · [重音同步与音频检查](docs/timing.md)
 
 ## 八折促销，多卖五成，划算吗？
 
@@ -17,6 +18,10 @@
 
 这是虚构的单店案例。卖到 200 杯可追平原来的 800 元日边际贡献。能否盈利还要看固定成本，促销是否带来额外购买也需要对照数据。
 
+同一笔账也可以用四个竖屏镜头讲清楚。下图来自[咖啡短片](assets/counter/episode.json)的琥珀主题预演。
+
+![咖啡短片从销量增长、贡献变化、单杯成本讲到追平所需杯数](docs/counter-portrait.png)
+
 ## 适用范围
 
 | 想讲清的问题 | 可以做出的画面 | 需要作者确认 |
@@ -25,9 +30,9 @@
 | 为什么团队总在救火？ | [客服工单案例](assets/team/episode.json)用因果回路展示补单与预防投入的关系 | 箭头代表待验证的机制，前后变化不能单独证明因果 |
 | 订单为什么积压？ | 用流程和存量图展示流入、处理和剩余数量 | 区分某一时点的库存与一段时间内的流量 |
 
-**成片规格**　16∶9 横屏，默认 1920 × 1080、30 fps。支持 540p、720p、1080p、1440p 和 2160p。字幕按句同步，可关闭画面字幕并保留 SRT。实际片长随读稿、停顿和录音变化。
+**成片规格**　默认 1920 × 1080、30 fps，也可导出 9∶16 竖屏。短边支持 540、720、1080、1440 和 2160 像素。字幕按句同步，可关闭画面字幕并保留 SRT。实际片长随读稿、停顿和录音变化。
 
-**制作边界**　命令行读取结构化分镜。原始表格和长文需要先整理成数据、镜头和解说。内置图解适合解释数字、流程和机制。定制插画需要编写 Python 绘图代码，当前没有自动实拍生成、人物口型同步或竖屏重排功能。导出前仍需人工核对事实、读音和画面。
+**制作边界**　命令行读取结构化分镜。原始表格和长文需要先整理成数据、镜头和解说。六种内置图解和随附案例均有横竖屏布局。第三方插画未提供竖版绘图函数时，会等比缩放并单独排列标题和字幕。当前没有自动实拍生成或人物口型同步功能。导出前仍需人工核对事实、读音和画面。
 
 ## 安装与预演
 
@@ -59,6 +64,8 @@ python scripts/studio.py render work/episode
 `review` 会准备全片音轨、字幕和每个镜头的关键帧。先听读音、看断句，再执行 `render`。同一工程会复用已合成且内容和配音参数未变的语句。
 
 ### 语音模型与本地文件
+
+默认使用 VoxCPM2。另有 **IndexTTS 2.5** 和 **Qwen3-TTS CustomVoice** 两个可选预设，需自行配置独立环境和权重。本次未运行语音模型验证。运行 `python scripts/studio.py engines` 查看选项，详见[模型配置与限制](docs/voices.md)。
 
 | 组件 | 作用 | 获取方式 |
 | --- | --- | --- |
@@ -93,7 +100,28 @@ python scripts/studio.py render work/coffee --art
 
 修改这个案例时，需同时检查 `episode.json` 的数据、假设和解说，以及 `art.py` 中的数字、标签和逐句动画。只改售价不会自动重写旁白。
 
+### 试做竖屏咖啡短片
+
+下面三条命令只检查分镜、生成预演图，不需要语音模型。第一行只在新建工程时运行。
+
+```powershell
+python scripts/studio.py new work/counter --sample counter
+python scripts/studio.py check work/counter --art
+python scripts/studio.py review work/counter --art --aspect 9:16 --brand --rough
+```
+
+预演图位于 `work/counter/portrait/rough/shots/`。默认使用琥珀色。加 `--theme classic` 或 `--theme ocean` 比较经典紫和深海蓝。配音环境就绪后，先单独试听第二个镜头，再导出带栏目片头、片尾和提示音的竖屏成片。
+
+```powershell
+python scripts/studio.py review work/counter --art --scene 2
+python scripts/studio.py render work/counter --art --aspect 9:16 --brand
+```
+
+单镜头音轨位于 `work/counter/audition/02/render/voice.wav`，竖屏成片位于 `work/counter/portrait/render/episode.mp4`。横屏和竖屏分别输出，语音缓存共用。
+
 ## 配音要点
+
+把关键句标为「铺垫、提问、讲解、转折、落点」之一。例如 `{"text":"反而少了两百块。","delivery":"转折","emphasis":"少了"}`。在支持重音同步的图表中，变化可以跟着“少了”出现。没有词时间戳时，程序会标记估算位置。想检查漏读和多读，需提供转写或配置可选的本地语音识别。
 
 - **固定主播**　样片使用随附的合成男声参考音。自定义 `voice_style` 会停用默认参考音。需要统一音色时，显式指定同一份已授权的 `voice_ref`。
 - **分开写和读**　字幕可写“营收涨了 20%”，用 `read` 指定“营收涨了百分之二十”。重音和情绪放在独立字段，尤其留意金额、折扣和多音字。
@@ -109,5 +137,7 @@ python scripts/studio.py render work/coffee --art
 | `captions.srt` | 单独上传或编辑的字幕 |
 | `voice.wav` | 检查旁白节奏和停顿 |
 | `shots/`、`review.json` | 检查构图、字幕阅读速度和章节宽度 |
+| `timing.json` | 查看字幕帧范围、重音触发帧及定位依据 |
+| `review.json` 中的 `listen_again` | 按镜头、句子和时间定位需要复听的片段 |
 
 [技能说明](SKILL.md) · [安装、依赖与素材授权](references/production.md)

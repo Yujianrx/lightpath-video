@@ -1,6 +1,7 @@
 """A missing order number, an accumulating queue, and a testable intervention."""
 from ink import *
 from diagrams import loop
+from portrait import loop as tall_loop
 from math import sin,cos
 STONE="#363052"
 DARK="#121426"
@@ -84,3 +85,25 @@ def repair(d,st,v):
             d.rect(-342+j*24+(j//7)*6,250,17,25*k,SEA if j>=14 else LILAC,4,k)
 
 VIEWS={"refund":refund,"loop":feedback,"repair":repair}
+
+
+def tall_refund(d,st,v):
+    d.txt(540,304,"客服为什么",75,PAPER,"center")
+    d.txt(540,448,"总在救火？",113,LILAC,"center")
+    form(d,540,928,1.07,-9+10*st.at(1),st.t,st.at(1,.52,.7),0)
+    d.txt(540,1369,"退款到哪了？",64,SEA,"center")
+
+
+def tall_repair(d,st,v):
+    auto=st.at(1,.72,.46)
+    test=st.at(2)
+    form(d,540,709,.97,-7+8*auto,st.t,1,auto)
+    d.txt(540,272,"漏填有多频繁？",76,WARM,"center",1-auto)
+    d.txt(540,272,"自动带出订单号",76,SEA,"center",auto)
+    d.txt(540,1116,"前后各看两周",54,PAPER,"center",test)
+    with d.pose(opacity=st.at(3)):
+        d.txt(540,1237,"每千张申请的漏填数",62,SEA,"center")
+        d.txt(540,1356,"漏填的申请数 ÷ 同期申请数 × 1000",42,PAPER,"center")
+
+
+PORTRAIT_VIEWS={"refund":tall_refund,"loop":tall_loop,"repair":tall_repair}
