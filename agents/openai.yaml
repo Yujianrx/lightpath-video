@@ -1,0 +1,4 @@
+interface:
+  display_name: "光迹科普"
+  short_description: "原创横屏科普动画制作，支持离线中文配音、动态图解、分章和字幕"
+  default_prompt: "用 $lightpath-video 把这个主题做成带中文旁白和同步字幕的 1080P 横屏科普动画。"

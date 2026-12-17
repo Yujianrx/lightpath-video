@@ -1,0 +1,101 @@
+{
+  "title": "八折促销，多卖五成，划算吗？",
+  "series": "系统看经营",
+  "note": "咖啡店假设案例",
+  "speed": 1.08,
+  "accent": "#996CFF",
+  "chime": true,
+  "data": {
+    "regular": 20,
+    "promo": 16,
+    "cost": 12,
+    "usualUnits": 100,
+    "dealUnits": 150
+  },
+  "sources": [
+    {
+      "title": "OpenStax《管理会计》3.1，单位边际贡献与固定成本",
+      "url": "https://openstax.org/books/principles-managerial-accounting/pages/3-1-explain-contribution-margin-and-calculate-contribution-margin-per-unit-contribution-margin-ratio-and-total-contribution-margin"
+    },
+    {
+      "title": "MIT 托管的系统动力学术语表，反馈与回路",
+      "url": "https://web.mit.edu/blossoms/sites/default/files/video/download/Ford-2019-System_Dynamics_Review.pdf"
+    },
+    {
+      "title": "Google Research，地理对照实验和随机分配。分店试验为本片提出的类比设计",
+      "url": "https://research.google/pubs/measuring-ad-effectiveness-using-geo-experiments/"
+    }
+  ],
+  "assumptions": [
+    "虚构的单品、单店、单日案例。假设品牌承担全部折扣，每杯变动成本和每日固定成本不变，暂不计额外活动费、连带购买和跨期影响。",
+    "20 元×100 杯→16 元×150 杯。营收从 2000 增至 2400 元，边际贡献从 800 降至 600 元。追平 800 元需卖 200 杯。这里的追平指回到原贡献水平。",
+    "折扣对销量和团队决策的影响是假设，不能从一次前后对比断定因果。门店对照是待验证方案，需考虑样本量、门店串流和观测期。"
+  ],
+  "scenes": [
+    {
+      "chapter": "算清一杯",
+      "view": "cafe",
+      "lines": [
+        "假设你开了一家咖啡店。",
+        "全场打八折，销量涨了五成。",
+        "这场活动，划算吗？"
+      ]
+    },
+    {
+      "chapter": "算清一杯",
+      "view": "split",
+      "lines": [
+        "每杯定价二十块钱。",
+        "每卖一杯，变动成本是十二元。",
+        "剩下八元，就是单杯边际贡献。",
+        "先用它覆盖房租这样的固定成本。",
+        "八折价十六元，成本却没变。",
+        "每杯的贡献只剩四元。"
+      ]
+    },
+    {
+      "chapter": "算清一杯",
+      "view": "result",
+      "lines": [
+        "原来一天卖一百杯，贡献八百元。",
+        "现在卖一百五十杯，",
+        "总贡献却只有六百元。",
+        "要追平原先的贡献，得卖两百杯。"
+      ]
+    },
+    {
+      "chapter": "看见回路",
+      "view": "cycle",
+      "lines": [
+        "再看团队的决策。",
+        "假设每天的贡献目标是八百元。",
+        "一旦没达标，团队就加大折扣。",
+        "打折可能拉高销量，缩小缺口。",
+        "可它也会压低每杯的贡献。",
+        "假如多卖的杯数补不上差额，",
+        "缺口就会变大，团队又想加码。"
+      ]
+    },
+    {
+      "chapter": "验证增量",
+      "view": "trial",
+      "lines": [
+        "怎么验证，打折到底值不值？",
+        "把条件相近的门店两两配对。",
+        "每对随机选一家打折，",
+        "另一家同期维持原价。"
+      ]
+    },
+    {
+      "chapter": "验证增量",
+      "view": "finish",
+      "lines": [
+        "比较两组日均贡献各自的变化。",
+        "把两者相减，再扣掉额外活动费。",
+        "活动过后，再看原价复购率。",
+        "你想换来的，是今天多卖一杯，",
+        "还是顾客下次愿意再来？"
+      ]
+    }
+  ]
+}
