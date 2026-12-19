@@ -1,0 +1,77 @@
+{
+  "title": "新品卖了 {{fresh}} 份，怎么一单都没多？",
+  "series": "光迹科普",
+  "note": "假设案例",
+  "aspect": "16:9",
+  "speed": 1.04,
+  "burn": true,
+  "chime": false,
+  "data": {"orders": 1000, "fresh": 300, "comparison": 960},
+  "derive": {
+    "classic": "orders - fresh",
+    "difference": "orders - comparison",
+    "distance": "abs(difference)"
+  },
+  "rules": [
+    {"when": "orders > 0 and 0 < fresh <= orders", "message": "本例每单一份，新品销量不能大于当周总订单。"},
+    {"when": "comparison >= 0", "message": "对照店的本周订单不得为负数。"}
+  ],
+  "conclusions": [
+    {"when":"difference > 0","text":"上新店订单变化优于对照店。"},
+    {"when":"difference < 0","text":"对照店订单变化优于上新店。"},
+    {"when":"difference == 0","text":"两家店的总订单都没变。"}
+  ],
+  "assumptions": [
+    "假设每单一份。上周只卖鸡腿饭，本周增加番茄牛肉饭。上新店前后两周均 {{orders}} 单。总量相同不代表都是原顾客换了口味。",
+    "同期未上新的店从 {{orders}} 单变为 {{comparison}} 单。两店变化之差不能证明上新带来的净增量。"
+  ],
+  "cover": {
+    "kind": "launch",
+    "lines": ["新品卖了 {{fresh}} 份", "一单都没多？"],
+    "highlight": 1
+  },
+  "scenes": [
+    {
+      "chapter": "上新",
+      "view": "launch_hook",
+      "alternatives": [{"view": "launch_hook"}, {"view": "launch_swap"}],
+      "values": "{{data}}",
+      "lead": 0,
+      "tail": 0.1,
+      "lines": [
+        {"id": "launch_open", "text": "新品卖了 {{fresh}} 份，总单量呢？", "read": "新品卖了{{fresh:cn}}份，总单量呢？", "delivery": "提问", "sync": "总单量", "pause": 0.26}
+      ]
+    },
+    {
+      "chapter": "换了什么",
+      "view": "launch_mix",
+      "values": "{{data}}",
+      "lines": [
+        {"id": "launch_base", "text": "一单一份，上周全卖鸡腿饭。", "sync": "上周", "pause": 0.13},
+        {"id": "launch_fresh", "text": "这周，新品卖出 {{fresh}} 份。", "read": "这周，新品卖出{{fresh:cn}}份。", "sync": "新品", "pause": 0.12},
+        {"id": "launch_classic", "text": "鸡腿饭少卖了 {{fresh}} 份。", "read": "鸡腿饭少卖了{{fresh:cn}}份。", "sync": "少卖", "pause": 0.18},
+        {"id": "launch_total", "text": "合起来，还是 {{orders}} 单。", "read": "合起来，还是{{orders:cn}}单。", "sync": "还是", "pause": 0.29, "sfx": "ping"},
+        {"id": "launch_question", "text": "这就能说新品没用吗？", "delivery": "提问", "pause": 0.24}
+      ]
+    },
+    {
+      "chapter": "看邻店",
+      "view": "launch_control",
+      "values": "{{data}}",
+      "tail": 0.46,
+      "lines": [
+        {"id": "launch_other", "text": "再看一家没上新的店。", "sync": "没上新"},
+        {"id": "launch_previous", "text": "上周，它也是 {{orders}} 单。", "read": "上周，它也是{{orders:cn}}单。", "sync": "也是"},
+        {"id": "launch_compare", "text": "这周卖了 {{comparison}} 单。", "read": "这周卖了{{comparison:cn}}单。", "sync": "{{comparison:cn}}单", "sfx": {"change": ["orders", "comparison"]}},
+        {
+          "id": "launch_gap",
+          "text": {"$if": "distance > 0", "then": "两家店的订单变化，相差 {{distance}} 单。", "else": "两家店的订单都没变。"},
+          "read": {"$if": "distance > 0", "then": "两家店的订单变化，相差{{distance:cn}}单。", "else": "两家店的订单都没变。"},
+          "sync": "订单"
+        },
+        {"id": "launch_end", "text": {"$if":"difference > 0","then":"这能说明是新品的功劳吗？","else":{"$if":"difference < 0","then":"这就能怪新品拖了后腿吗？","else":"这就能说上新没效果吗？"}}, "delivery": "提问"},
+        {"id": "launch_check", "text": "还得查查商圈客流，有没有同期促销。", "delivery": "落点"}
+      ]
+    }
+  ]
+}

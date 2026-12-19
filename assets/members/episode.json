@@ -1,0 +1,109 @@
+{
+  "title": "新增 {{now}} 人，有多少人回来买第二次？",
+  "series": "光迹科普",
+  "note": "假设案例",
+  "aspect": "16:9",
+  "speed": 1.04,
+  "burn": true,
+  "chime": false,
+  "data": {
+    "before": 200,
+    "now": 260,
+    "return_before": 40,
+    "return_now": 40,
+    "period": 30,
+    "trial": 50
+  },
+  "derive": {
+    "gain": "now - before",
+    "rate_before": "100 * return_before / before",
+    "rate_now": "100 * return_now / now",
+    "trial_rate": "100 * trial / now",
+    "target": "ceil(return_before * now / before)",
+    "gap": "trial * before - return_before * now"
+  },
+  "rules": [
+    {"when": "before > 0 and now > 0 and period > 0", "message": "请给出正数的入会人数和观察天数。"},
+    {"when": "0 <= return_before <= before and 0 <= return_now <= now and 0 <= trial <= now", "message": "复购人数和试算人数应在对应批次人数以内。"}
+  ],
+  "conclusions": [
+    {"when":"return_now == return_before", "text":"两批回来的都是 {{return_before}} 人。"},
+    {"when":"return_now > return_before", "text":"这批回来的人更多。"},
+    {"when":"rate_now < rate_before", "text":"这批复购率比上批低。"},
+    {"when":"return_now < return_before", "text":"这批回来的人更少。"},
+    {"when":"rate_now > rate_before", "text":"这批复购率比上批高。"},
+    {"when":"rate_now == rate_before", "text":"两批的复购率一样。"},
+    {"when":"gap < 0", "text":"试算 {{trial}} 人还没有追平。"},
+    {"when":"gap == 0", "text":"试算 {{trial}} 人刚好追平。"},
+    {"when":"gap > 0", "text":"试算 {{trial}} 人时，复购率已超过上批。"}
+  ],
+  "assumptions": [
+    "面包店示例。顾客入会当天首购，按人去重，分别从入会日观察满 {{period}} 天。复购只统计这段时间内回来买过第二次的人。",
+    "本批实际示例值为 {{return_now}} 人。{{trial}} 人是另一次试算，{{target}} 人是复购率不低于上批所需的最少人数。"
+  ],
+  "cover": {
+    "kind": "members",
+    "lines": ["{{now}} 位新会员", "谁又回来了？"],
+    "highlight": 1
+  },
+  "scenes": [
+    {
+      "chapter": "回头客",
+      "view": "members_hook",
+      "alternatives": [{"view": "members_hook"}, {"view": "members_tracks"}],
+      "values": "{{data}}",
+      "lead": 0,
+      "tail": 0.12,
+      "lines": [
+        {
+          "id": "members_open",
+          "text": {"$if": "gain > 0", "then": "新会员多了，回头客也多了吗？", "else": "这一批新会员，有多少回头客？"},
+          "delivery": "提问",
+          "sync": "回头客",
+          "pause": 0.28
+        }
+      ]
+    },
+    {
+      "chapter": "追平线",
+      "view": "members_rates",
+      "values": "{{data}}",
+      "lines": [
+        {"id": "members_before", "text": "上批 {{before}} 人，回来 {{return_before}} 人。", "read": "上批{{before:cn}}人，回来{{return_before:cn}}人。", "sync": "回来", "pause": 0.09},
+        {"id": "members_now", "text": "这批 {{now}} 人，回来 {{return_now}} 人。", "read": "这批{{now:cn}}人，回来{{return_now:cn}}人。", "sync": "回来", "pause": 0.18, "sfx": {"change": ["return_before", "return_now"]}},
+        {
+          "id": "members_try",
+          "text": {"$if": "trial != return_now", "then": "换成 {{trial}} 人呢？", "else": "看这 {{trial}} 人的占比。"},
+          "read": {"$if": "trial != return_now", "then": "换成{{trial:cn}}人呢？", "else": "看这{{trial:cn}}人的占比。"},
+          "delivery": "提问",
+          "sync": "{{trial:cn}}人",
+          "pause": 0.28
+        },
+        {
+          "id": "members_compare",
+          "text": {"$if": "trial > return_before and gap < 0", "then": "人多了，比例却还低。", "else": {"$if": "gap < 0", "then": "占比还低于上批。", "else": {"$if": "gap > 0", "then": "占比超过了上批。", "else": "占比刚好追平了。"}}},
+          "pause": 0.23
+        },
+        {
+          "id": "members_target",
+          "text": {"$if": "target * before == return_before * now", "then": "{{target}} 人，刚好追平。", "else": "至少 {{target}} 人，才不低于上批。"},
+          "read": {"$if": "target * before == return_before * now", "then": "{{target:cn}}人，刚好追平。", "else": "至少{{target:cn}}人，才不低于上批。"},
+          "sync": "{{target:cn}}人",
+          "delivery": "落点",
+          "pause": 0.43
+        }
+      ]
+    },
+    {
+      "chapter": "观察期",
+      "view": "members_window",
+      "values": "{{data}}",
+      "tail": 0.45,
+      "lines": [
+        {"id": "members_first", "text": "这里假设，入会当天就买了第一次。", "sync": "入会"},
+        {"id": "members_period", "text": "从各自入会那天起，都看满 {{period}} 天，", "read": "从各自入会那天起，都看满{{period:cn}}天，", "sync": "看满"},
+        {"id": "members_end", "text": "再比有多少人回来买第二次。", "delivery": "落点", "sync": "回来"}
+      ]
+    }
+  ]
+}

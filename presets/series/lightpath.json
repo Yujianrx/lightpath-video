@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "style": {
+    "series": "光迹科普",
+    "theme": "classic",
+    "identity": {"logo": "spark"},
+    "cover": {"kind": "mark"},
+    "chime": false
+  },
+  "external": []
+}

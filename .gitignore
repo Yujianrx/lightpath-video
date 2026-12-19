@@ -8,6 +8,12 @@ __pycache__/
 **/.voice-cache/
 **/audition/
 **/rough/
+**/.publish/
+**/takes/
+**/.history/
+**/changes/
+**/pilot/
+**/blindtest/
 *.safetensors
 *.ckpt
 *.pt

@@ -30,7 +30,7 @@ def chrome(d,st,spec):
             y=1580+78*(i-(len(lines)-1)/2)
             d.txt(542,y+3,s,56,"#000000","center",limit=922)
             d.txt(540,y,s,56,PAPER,"center",limit=922)
-    total=st.plan["frames"]
+    total=st.plan["panels"][-1]["end"]
     d.rect(84,1733,912,7,d.palette.track,4)
     p=(st.n+1)/total
     d.grad(84,1733,912*p,7,d.key,LILAC,4)

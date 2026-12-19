@@ -1,0 +1,8 @@
+{
+  "theme": "festival",
+  "series": "门店实训",
+  "logo": "spark",
+  "chime": false,
+  "music": {"style": "bright", "gain": 0.044, "duck": 0.3},
+  "actor": false
+}

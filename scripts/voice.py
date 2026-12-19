@@ -36,7 +36,29 @@ def voice_settings(spec, base):
         if preset.is_file():ref=preset
     return style.strip(),seed,steps,ref
 
-# Resolve the presenter once per episode. Direction is never placed in captions.
+ROLE_FIELDS={"voice_engine","voice_options","voice_style","voice_ref","voice_seed","voice_steps","speed"}
+
+def profiles(spec):
+    """A named role never borrows the narrator's voice sample or engine-specific options."""
+    roles=spec.get("speakers",{})
+    if not isinstance(roles,dict):
+        raise ValueError("speakers 须为以角色名为键的对象")
+    result={None:spec}
+    for role,opts in roles.items():
+        if not isinstance(role,str) or not role.strip() or not isinstance(opts,dict):
+            raise ValueError("请为每个 speaker 提供非空角色名和音色配置")
+        if set(opts)-ROLE_FIELDS:
+            raise ValueError(f"{role} 的声线设置不支持 "+ "、".join(sorted(set(opts)-ROLE_FIELDS)))
+        cfg={k:spec[k] for k in ("voice_engine","voice_steps","speed") if k in spec}
+        cfg.update(opts)
+        if spec.get("_engine_override"):
+            cfg["voice_engine"]=spec["_engine_override"]
+        backends.engine(cfg)
+        _number(cfg.get("speed",1.04),"speed",.75,1.4)
+        result[role]=cfg
+    return result
+
+# Direction is never placed in captions.
 CHAPTER_TONES = (
     (("开场","一张看板","引子","开篇"), "开门见山，像提醒眼前的老板抓紧时间，有紧迫感"),
     (("接入","搭建"), "像分享刚验证的好办法，兴奋、自信，节奏轻快"),
@@ -86,15 +108,19 @@ def plan_delivery(spec):
         if not isinstance(name,str) or not name.strip():
             raise ValueError("chapter_emotions 需要非空章名")
         _direction(v,'chapter_emotions')
+    voices=profiles(spec)
     plan={}
     for i,scene in enumerate(spec["scenes"]):
         tone=chapter_tone(spec,scene["chapter"])
         for j,raw in enumerate(scene["lines"]):
             line=line_info(raw)
+            role=line.get("speaker")
+            if "speaker" in line and (not isinstance(role,str) or role not in voices):
+                raise ValueError(f"未知 speaker，请在 speakers 中配置角色 {role}")
             if line.get("audio"):continue
             text=_body(line.get("read",line["text"]))
             emotion=_direction(line.get('emotion',tone),'emotion')
-            speed=_number(line.get('speed',spec.get('speed',1.04)),'speed',.75,1.4)
+            speed=_number(line.get('speed',voices[role].get('speed',1.04)),'speed',.75,1.4)
             stress=_direction(line.get("emphasis",""),"emphasis",40)
             parts=line.get("parts",[{"read":text}])
             if not isinstance(parts,list) or not parts or not all(isinstance(p,dict) for p in parts):
@@ -125,9 +151,14 @@ def directed_text(style,request):
     if text[-1] not in "，、,；;。！？.!?…":text+="。"
     return f"({prompt}){text}" if prompt else text
 
-def synthesize(spec,base,cache,plan):
+def synthesize(spec,base,cache,plan,*,take_seed=None):
     """Plan only uncached lines. Each offline session processes multiple requests."""
     style,seed,steps,reference=voice_settings(spec,base)
+    # Choose a variation only after resolving the reference, including the bundled voice.
+    if take_seed is not None:
+        if type(take_seed)!=int or not 0<=take_seed<2147483647:
+            raise ValueError("试听 seed 应在 0 至 2147483646 之间")
+        seed=take_seed
     spoken=list(dict.fromkeys(req for chunks in plan.values() for req,gap in chunks))
     if not spoken:return {}
     if backends.engine(spec)!="voxcpm2":
@@ -139,6 +170,8 @@ def synthesize(spec,base,cache,plan):
     else:
         ref_key="design"
     result={line:cache/(make_id(ref_key,*line)+".wav") for line in spoken}
+    index=backends.portable_index(cache)
+    for path in result.values():backends.verify_cached(cache,path,index)
     missing=[s for s in spoken if not result[s].is_file()]
     if not missing:return result
     if not voice_ready(): raise FileNotFoundError("VoxCPM2 未安装。请运行 prepare.py --model-only 或使用逐句录音。")
@@ -171,6 +204,19 @@ def synthesize(spec,base,cache,plan):
                 print(f"  {off+k+1}/{len(missing)}  {duration:.2f}s",flush=True)
     return result
 
+def synthesize_roles(spec,base,cache,plan):
+    """The same spoken request can occur for two different voices."""
+    voices=profiles(spec)
+    groups={}
+    for (i,j),chunks in plan.items():
+        role=line_info(spec["scenes"][i]["lines"][j]).get("speaker")
+        groups.setdefault(role,{})[i,j]=chunks
+    result={}
+    for role,subset in groups.items():
+        files=synthesize(voices[role],base,cache,subset)
+        result.update({key:files for key in subset})
+    return result
+
 def convert_generated(wav,request):
     s,_,_,speed=request
     data=subprocess.check_output(["ffmpeg","-v","error","-i",str(wav),"-ac","1",
@@ -186,6 +232,37 @@ def save_wave(path, values):
     with wave.open(str(path),"wb") as w:
         w.setparams((1,2,HZ,len(values),"NONE","NONE"))
         w.writeframes(np.rint(np.clip(values,-1,1)*32767).astype("<i2").tobytes())
+
+def read_pcm(path):
+    with wave.open(str(path),"rb") as data:
+        if (data.getframerate(),data.getsampwidth(),data.getnchannels())!=(HZ,2,1):
+            raise ValueError("配音须为 44100 Hz 单声道 16 位 PCM")
+        samples=np.frombuffer(data.readframes(data.getnframes()),"<i2").astype(np.float32)/32768
+        if not len(samples) or len(samples)!=data.getnframes():
+            raise ValueError("配音文件为空或不完整")
+        return samples
+
+def recording(path,*,wav_only=False):
+    cmd=["ffmpeg","-v","error","-nostdin","-protocol_whitelist","file,pipe"]
+    if wav_only: cmd.extend(["-f","wav"])
+    raw=subprocess.check_output([*cmd,"-i",str(path),"-ac","1","-ar",str(HZ),"-f","f32le","-"])
+    source=np.frombuffer(raw,"<f4")
+    return clean(source),quality.diagnostics(source,HZ)
+
+def assemble(chunks,files):
+    """Use identical inter-part silences and positions in auditions and the final cut."""
+    pieces=[]; spans=[]; flags=[]; elapsed=0
+    for req,gap in chunks:
+        if files is None:
+            samples=np.zeros(round(HZ*max(.45,len(req[0])/(5*req[3]))),np.float32)
+        else:
+            samples=read_pcm(files[req])
+            flags.extend(quality.diagnostics(samples,HZ))
+        spans.append((req[0],elapsed/HZ,len(samples)/HZ))
+        pieces.append(samples)
+        if gap: pieces.append(np.zeros(round(HZ*gap),np.float32))
+        elapsed+=len(samples)+round(HZ*gap)
+    return np.concatenate(pieces),spans,flags
 
 def clean(a):
     if len(a)<HZ//8 or not np.isfinite(a).all(): raise ValueError("音频无效或过短")
@@ -224,20 +301,73 @@ def line_info(row):
     if not 0 <= float(x.get("pause",.15)) <= 20: raise ValueError("pause 秒数超出范围")
     if "sync" in x:
         quality.validate_sync(x, _body(x.get("read",x["text"])))
+    if "beats" in x:
+        quality.validate_beats(x["beats"], _body(x.get("read",x["text"])))
     return x
 
 def timestamp(f):
     ms=round(f*1000/FPS)
     return f"{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}"
 
+
+def _record_path(base,path,record):
+    resolved=path.resolve()
+    # A Windows temp root may be spelled with its 8.3 alias (ADMINI~1).
+    # Resolve the root once; reject interior symlinks and traversal separately.
+    absolute,root=path.absolute(),base.resolve()
+    if absolute.is_relative_to(base.absolute()):
+        absolute=root/absolute.relative_to(base.absolute())
+    if resolved!=absolute or not resolved.is_relative_to(root) or not resolved.is_file():
+        raise ValueError("交付配音必须是工程内的普通文件")
+    relative=resolved.relative_to(base.resolve()).as_posix()
+    if relative not in record["files"]:
+        with resolved.open("rb") as stream:
+            record["files"][relative]=hashlib.file_digest(stream,"sha256").hexdigest()
+    return relative
+
+
+def recording_files(base,out,spec):
+    """Return the exact verified relative paths used in this cut, without invoking a model."""
+    file=out/"recordings.json"
+    if file.is_symlink() or not file.is_file():raise ValueError("缺少录音清单，请先完整渲染")
+    record=json.loads(file.read_text(encoding="utf-8-sig"))
+    plan=plan_delivery(spec)
+    roles=profiles(spec)
+    rows=[(i,j,line_info(raw)) for i,scene in enumerate(spec["scenes"]) for j,raw in enumerate(scene["lines"])]
+    if (not isinstance(record,dict) or record.get("version")!=1 or not isinstance(record.get("files"),dict)
+            or not isinstance(record.get("lines"),list) or len(record["lines"])!=len(rows)):
+        raise ValueError("录音清单与台词不匹配，请重新渲染")
+    found={"files":{}}
+    for row,(i,j,line) in zip(record["lines"],rows):
+        imported=line.get("audio")
+        engine="recording" if imported else backends.engine(roles[line.get("speaker")])
+        count=1 if imported else len(plan[i,j])
+        if (not isinstance(row,dict) or row.get("scene")!=i+1 or row.get("line")!=j+1 or row.get("engine")!=engine
+                or not isinstance(row.get("files"),list) or len(row["files"])!=count):
+            raise ValueError("录音清单的镜头、句号或分段已变化，请重新渲染")
+        for name in row["files"]:
+            prefix="" if engine=="voxcpm2" else re.escape(engine)+"-"
+            if (not isinstance(name,str) or (imported and name!=Path(imported).as_posix())
+                    or (not imported and not re.fullmatch(r"\.voice-cache/"+prefix+r"[0-9a-f]{64}\.wav",name))):
+                raise ValueError("录音清单包含未授权的路径")
+            if _record_path(base,base/name,found)!=name:
+                raise ValueError("请使用工程相对路径")
+    if found["files"]!=record["files"]:raise ValueError("录音已变化或丢失，请重新渲染")
+    return [Path(name) for name in found["files"]]
+
+
 def build(spec,base,out,draft=False,*,asr=False,transcript=None):
+    follow=branding.follow_text(spec)
     out.mkdir(exist_ok=True,parents=True)
     cache=base/".voice-cache"
-    if not draft: cache.mkdir(exist_ok=True)
+    if not draft:
+        if cache.resolve()!=base.resolve()/".voice-cache":raise ValueError("配音缓存不能是工程外链接")
+        cache.mkdir(exist_ok=True)
     plan=plan_delivery(spec)
-    generated={} if draft or not plan else synthesize(spec,base,cache,plan)
+    generated={} if draft or not plan else synthesize_roles(spec,base,cache,plan)
     brand=branding.options(spec)
-    engine=backends.engine(spec)
+    voices=profiles(spec)
+    record={"version":1,"files":{},"lines":[],"portable":{}}
     cues=[]; audio=[]; panels=[]; chapters=[]; items=[]
     pos=branding.IN_FRAMES if brand else 0
     for i,scene in enumerate(spec["scenes"]):
@@ -255,33 +385,49 @@ def build(spec,base,out,draft=False,*,asr=False,transcript=None):
             if line.get("audio"):
                 fp=(base/line["audio"]).resolve()
                 if not fp.is_relative_to(base.resolve()) or not fp.is_file(): raise FileNotFoundError(fp)
-                buffer=subprocess.check_output(["ffmpeg","-v","error","-i",str(fp),"-ac","1","-ar",str(HZ),"-f","f32le","-"])
-                unprocessed=np.frombuffer(buffer,"<f4")
-                samples=clean(unprocessed)
-                flags.extend(quality.diagnostics(unprocessed,HZ))
-                spans.append((_body(line.get("read",text)),0,len(samples)/HZ))
+                take=line.get("selected_take")
+                if take:
+                    # Stored auditions are already edited. Do not trim or normalize them again.
+                    samples=read_pcm(fp)
+                    flags.extend(take["warnings"])
+                    spans=take["spans"]
+                    if key is None:
+                        key=next((p["emphasis"] for p in line.get("parts",[]) if p.get("emphasis")),None)
+                else:
+                    samples,flags=recording(fp)
+                    spans.append((_body(line.get("read",text)),0,len(samples)/HZ))
                 src="recording"
             else:
+                engine=backends.engine(voices[line.get("speaker")])
                 src="rough" if draft else backends.ENGINES[engine]["name"]
-                pieces=[]
-                elapsed=0
-                for req,gap in plan[i,j]:
-                    if draft:
-                        samples=np.zeros(round(HZ*max(.45,len(req[0])/(5*req[3]))),np.float32)
-                    else:
-                        with wave.open(str(generated[req]),"rb") as data:
-                            if (data.getframerate(),data.getsampwidth(),data.getnchannels())!=(HZ,2,1):
-                                raise ValueError("语音缓存格式错误")
-                            samples=np.frombuffer(data.readframes(data.getnframes()),"<i2").astype(np.float32)/32768
-                    if not draft: flags.extend(quality.diagnostics(samples,HZ))
-                    if key is None and req[2]:key=req[2]
-                    spans.append((req[0],elapsed/HZ,len(samples)/HZ))
-                    pieces.append(samples)
-                    if gap: pieces.append(np.zeros(round(HZ*gap),np.float32))
-                    elapsed+=len(samples)+round(HZ*gap)
-                samples=np.concatenate(pieces)
+                samples,spans,flags=assemble(plan[i,j],None if draft else generated[i,j])
+                if key is None: key=next((req[2] for req,_ in plan[i,j] if req[2]),None)
+            if not draft:
+                row=dict(scene=i+1,line=j+1,engine="recording" if line.get("audio") else engine,files=[])
+                if "id" in line:row["id"]=line["id"]
+                if "speaker" in line:row["speaker"]=line["speaker"]
+                if line.get("audio"):
+                    row["files"].append(_record_path(base,base/line["audio"],record))
+                else:
+                    files=generated[i,j]
+                    for req,_ in plan[i,j]:
+                        name=_record_path(base,files[req],record)
+                        row["files"].append(name)
+                        if req in getattr(files,"portable",{}):
+                            key_id,revision=files.portable[req]
+                            record["portable"][key_id]=dict(file=name,revision=revision)
+                record["lines"].append(row)
             end=pos+math.ceil(len(samples)/STRIDE)
             cue=dict(text=text,start=pos,end=end,source=src)
+            if "beats" in line:
+                cue["_beats"]=line["beats"]
+                if src!="rough":
+                    cue["take_hash"]=hashlib.sha256(np.rint(np.clip(samples,-1,1)*32767).astype("<i2").tobytes()).hexdigest()
+            for field in ("id","speaker"):
+                if field in line: cue[field]=line[field]
+            if line.get("selected_take"):
+                take=line["selected_take"]
+                cue["take"]={k:take[k] for k in ("number","source","locked","seed") if k in take}
             if (i,j) in plan:
                 cue["delivery"]=[dict(read=key[0],emotion=key[1],emphasis=key[2],speed=key[3],pause=gap) for key,gap in plan[i,j]]
             items.append((cue,key,spans,flags))
@@ -297,8 +443,10 @@ def build(spec,base,out,draft=False,*,asr=False,transcript=None):
     if transcript is not None:
         (out/"words.json").write_text(json.dumps(transcript,ensure_ascii=False,indent=2),encoding="utf8")
     if brand:pos+=branding.OUT_FRAMES
+    elif follow:pos+=branding.FOLLOW_FRAMES
     mix=np.zeros(pos*STRIDE,np.float32)
-    for where,s in audio: mix[where:where+len(s)]=s
+    if not draft:
+        for where,s in audio: mix[where:where+len(s)]=s
     if brand and brand["sound"] and not draft:
         branding.signature(mix,HZ,STRIDE)
     if not draft and spec.get("chime",True):
@@ -313,7 +461,10 @@ def build(spec,base,out,draft=False,*,asr=False,transcript=None):
     (out/"captions.srt").write_text("\n".join(f"{k}\n{timestamp(c['start'])} --> {timestamp(c['end'])}\n{c['text']}\n" for k,c in enumerate(cues,1)),encoding="utf8")
     track=dict(title=spec["title"],fps=FPS,frames=pos,chapters=chapters,panels=panels)
     if brand:track["brand"]=brand
+    if follow:track["follow"]=follow
     (out/"timing.json").write_text(json.dumps(track,ensure_ascii=False,indent=2),encoding="utf8")
+    if not draft:
+        (out/"recordings.json").write_text(json.dumps(record,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
     return track
 
 def meta(path,track,total):

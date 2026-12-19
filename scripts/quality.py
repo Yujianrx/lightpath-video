@@ -23,6 +23,53 @@ def validate_sync(line, read):
     raise ValueError("sync 请输入读稿里出现的词或相对本句起点的非负秒数")
 
 
+def validate_beats(beats, read):
+    if not isinstance(beats,dict) or not 1 <= len(beats) <= 16:
+        raise ValueError("beats 应按名字填写 1 到 16 个动作。")
+    for name,entry in beats.items():
+        if (not isinstance(name,str) or not name.strip() or not isinstance(entry,dict)
+            or set(entry)-{"word","action","box","at","take_hash"}):
+            raise ValueError("动作只支持 word、action、box、at、take_hash。")
+        if any(not isinstance(entry.get(k),str) or not entry[k].strip() for k in ("word","action")):
+            raise ValueError("每个动作需要 word 和 action。")
+        word=normalize(entry["word"])
+        if not word or word not in normalize(read):
+            raise ValueError("动作词未出现在读稿中 "+entry["word"])
+        if normalize(read).count(word)>1 and "at" not in entry:
+            raise ValueError("动作词重复，请换成唯一短语或指定 at 秒数。")
+        if "at" in entry:
+            at=entry["at"]
+            if type(at) not in (int,float) or not math.isfinite(at) or at<0:
+                raise ValueError("at 需要从句首起算的非负秒数。")
+        if "take_hash" in entry and ("at" not in entry or not isinstance(entry["take_hash"],str)
+                                      or not re.fullmatch("[0-9a-f]{64}",entry["take_hash"])):
+            raise ValueError("take_hash 须与 at 一起使用，内容取自配音时间线。")
+        if "box" in entry:
+            box=entry["box"]
+            if (not isinstance(box,list) or len(box)!=4 or
+                any(type(v) not in (int,float) or not 0<=v<=1 for v in box)
+                or box[0]>=box[2] or box[1]>=box[3]):
+                raise ValueError("box 需按左、上、右、下填写归一化坐标。")
+
+
+def mark_beats(cue, spans, mapping, fps):
+    marks=cue.pop("_beats",None)
+    if not marks:return
+    resolved={}
+    for name,entry in marks.items():
+        mark={k:cue[k] for k in ("start","end","source","text")}
+        key=entry.get("at",entry["word"])
+        if cue["source"]=="rough" and "at" in entry and entry["at"]*fps>=cue["end"]-cue["start"]:
+            key=entry["word"]
+        elif cue["source"]!="rough" and "take_hash" in entry and entry["take_hash"]!=cue.get("take_hash"):
+            raise ValueError("录音已变，请重新复听并校正动作词 "+entry["word"]+"，或去掉 at 与 take_hash 重新估时。")
+        anchor(mark,key,spans,mapping,fps)
+        if "hit" not in mark:raise ValueError("不能定位动作词 "+entry["word"])
+        resolved[name]={k:entry[k] for k in ("word","action","box") if k in entry}
+        resolved[name].update(frame=mark["hit"],source=mark["hit_source"])
+    cue["beats"]=resolved
+
+
 def diagnostics(samples, hz):
     """Flag review candidates, never delete or change audio."""
     flags = []
@@ -124,3 +171,4 @@ def annotate(items, transcripts, fps):
         if flags:
             cue["warnings"] = list(dict.fromkeys(flags))
         anchor(cue, key, spans, mapping, fps)
+        mark_beats(cue, spans, mapping, fps)

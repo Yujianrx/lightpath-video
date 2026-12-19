@@ -1,0 +1,29 @@
+{
+  "title":"差一块，能用这张券吗？",
+  "note":"规则示例",
+  "identity":{"profile":"training","actor":"spark"},
+  "cover":{"kind":"training","lines":["差一块","还能用券吗？"],"highlight":1},
+  "data":{"minimum":30,"discount":5},
+  "derive":{"short":"round(minimum - 1, 2)","paid":"round(minimum - discount, 2)"},
+  "rules":[
+    {"when":"minimum >= 1 and 0 < discount < minimum","message":"这组演示需要满减门槛至少 1 元，抵扣金额大于零且小于门槛。"},
+    {"when":"minimum == round(minimum, 2) and discount == round(discount, 2)","message":"门槛和抵扣金额请精确到分，最多保留两位小数。"}
+  ],
+  "assumptions":["仅示范按可用券商品的合计金额判断满减，不涉及叠券或其他优惠。"],
+  "scenes":[
+    {
+      "chapter":"差一块","view":"training","values":"{{data}}","amount":"{{short}}","lead":0,
+      "lines":[
+        {"id":"below","text":"只差一块钱，能用券吗？","gesture":"point","sync":"一块","delivery":"提问","sfx":"tap"},
+        {"id":"return","text":"还不能。能用券的商品才 {{short}} 元。","read":"还不能。能用券的商品才{{short:cn}}元。","sync":"还不能","gesture":"blink","sfx":"down"}
+      ]
+    },
+    {
+      "chapter":"刚好够","view":"training","values":"{{data}}","amount":"{{minimum}}",
+      "lines":[
+        {"id":"enough","text":"如果这些商品合计刚好 {{minimum}} 元，","read":"如果这些商品合计刚好{{minimum:cn}}元，","sync":"刚好","gesture":"point","sfx":{"change":["short","minimum"]}},
+        {"id":"deduct","text":"就能减 {{discount}} 元，实付 {{paid}} 元。","read":"就能减{{discount:cn}}元，实付{{paid:cn}}元。","sync":"减","gesture":"nod","sfx":"ping"}
+      ]
+    }
+  ]
+}

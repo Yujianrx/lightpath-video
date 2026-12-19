@@ -2,21 +2,83 @@ English | [简体中文](README.zh-CN.md)
 
 # 光迹科普 · Lightpath Video
 
-A tool for making Chinese business explainer animations for business owners and operations teams. Codex helps organize the topic and script, and the local renderer aligns each narration sentence with the animated diagrams, subtitles, and chapters.
+**Give Codex one sentence and get a narrated Chinese animation.** Lightpath Video is a Codex skill for explaining a business decision, turning an article into a short video or showing a team how a process works.
 
-The default column name is 「系统看经营」, and the visuals use a black background with animated dot grids and line illustrations, with purple highlighting key points. Both the column name and the style can be adjusted as needed.
+> 用光迹科普做条动画，讲讲咖啡降价。
 
-[Color and voice previews](references/direction.md) · [Choose a voice model](docs/voices.md) · [Emphasis sync and audio checks](docs/timing.md)
+Ask for an animation about a coffee price cut. A shop manager tries that prompt in the video below, then asks where the numbers came from and what changes if she sells five more cups.
 
-## 八折促销，多卖五成，划算吗？
+[![The manager's prompt turns into a coffee animation. Sales rise by 20 cups and contribution falls by 40 yuan. Open the full video with sound.](docs/dialogue.webp)](docs/dialogue.mp4?raw=true)
+
+**[Watch the two-voice demo · 70.7 s · 1080p](docs/dialogue.mp4?raw=true)** · [Chinese subtitles](docs/dialogue.srt) · [Closing animation](docs/follow.mp4?raw=true) · [Landscape cover](docs/dialogue-landscape.png) · [Portrait cover](docs/dialogue-portrait.png)
+
+The preview loops silently. The full video uses two synthetic female voices. The stray syllable around 44 seconds is a deliberate reenactment so you can hear the difference after a retake.
+
+## Try it in Codex
+
+1. [Download the source ZIP](https://github.com/Yujianrx/lightpath-video/archive/refs/heads/main.zip). Extract it, rename the folder from `lightpath-video-main` to `lightpath-video` and put it under `~/.codex/skills/`. Check that `~/.codex/skills/lightpath-video/SKILL.md` exists. Back up any local changes before upgrading.
+2. Start a new Codex conversation and ask for a video. You can attach a spreadsheet or article. For a real case, include the period, prices and costs. The skill can also use a clearly marked hypothetical example.
+3. Continue in the same chat. Try “Keep the manager’s voice, use a second female voice for the narrator, and change 20 extra cups to 25.” Ask for the editable project if you want to move it to another computer.
+
+On first use, Codex checks the local environment. Rendering needs Python, Skia, FFmpeg and ffprobe. The included speech installer targets Windows x64 and downloads about 2.96 GB of model weights. Providing a recording for every line lets you skip the speech model. See [setup and voice options](#installation-and-preview).
+
+You get **an MP4, an SRT file, two covers and a description**. The editable project stays in the workspace. The separate Windows editor is optional. You can create, revise and export the entire video in Codex.
+
+## What changes when you edit one number?
+
+The shop starts at 100 cups. Each cup sells for ¥20 and costs ¥10 in variable expenses. A ¥2 discount gives up ¥200 on the original orders. Each additional cup now contributes ¥8.
+
+| Additional cups | Contribution recovered | Change from the original day |
+| --- | --- | --- |
+| 20 | ¥160 | −¥40 |
+| 25 | ¥200 | ¥0 |
+
+At 25 extra cups the shop recovers its original contribution margin. This says nothing about whether the shop covers its fixed costs. In a [data-linked project](docs/data.md), the figures, narration and chart update together. The engine flags conclusions whose declared conditions no longer hold. Review any hard-coded claims or custom drawings separately.
+
+## How the video comes together
+
+- **Open with the payoff.** In the first three seconds, the request appears, the AI icon lights up and the animation starts on the corresponding spoken words. [Opening brief](docs/focus.md) · [Shot comparisons](docs/shotplan.md) · [Timing](docs/timing.md)
+- **Let the viewer ask the next question.** Give each speaker a voice, keep good takes and rerecord an individual line. Strong audio warnings can trigger one retry on eligible generated lines. [Dialogue](docs/dialogue.md) · [Takes](docs/takes.md)
+- **Show the change.** Choose from 36 [animated layouts](docs/layouts.md), use a [3D presenter](docs/characters.md) or draw a scene for the specific example. Reuse [series settings](docs/series.md) for colors, music, marks and voice direction.
+- **Check the result.** The workflow checks the exported video, speech and timing. Watch the [decoded frames](docs/screencheck.md) and listen for names and numbers. An optional [offline viewer test](docs/blindtest.md) lets people judge the opening without sound.
+- **End with one invitation.** A 2.2-second [follow animation](docs/identity.md#片尾关注动画) uses the current logo and colors. Say “Change the ending to 关注我，一起算清开店的账” or “Skip the follow reminder.” If the branded outro is enabled, the invitation shares its existing 1.9 seconds.
+
+## More examples
+
+| Watch | Look for | Example project |
+| --- | --- | --- |
+| [Returning customers · 24 s](docs/members.mp4?raw=true) | Why the count and the rate can move differently | [members](assets/members/episode.json) |
+| [A product launch · 15 s, silent](docs/launch.mp4?raw=true) | How a new item can replace existing orders | [launch](assets/launch/episode.json) |
+| [Conversion rate · 17 s](docs/host.mp4?raw=true) | A 3D presenter pointing at the figures | [host](assets/host/episode.json) |
+| [Store training · 12 s, portrait](docs/training.mp4?raw=true) | How the checkout changes at the discount threshold | [training](assets/training/episode.json) |
+
+These are illustrative examples. Older clips predate the follow animation. The [20% discount example](#a-different-coffee-experiment) below uses different assumptions from the dialogue.
+
+## Run a data-linked example
+
+Codex writes the script and storyboard for a new topic. The command line runs a prepared project. After [setup](#installation-and-preview), use two new working directories for the following example.
+
+```powershell
+python -B -X utf8 scripts/ready.py
+python -B -X utf8 scripts/studio.py auto work/margin --sample margin --output work/exports
+python -B -X utf8 scripts/studio.py auto work/revision --from-project work/margin/render/project.lightpath --set extra=25 --output work/exports
+```
+
+This runs the [calculation example](assets/margin/episode.json) used in the story. The featured dialogue has its own drawings and recordings. For an existing working directory, omit `--sample` and `--from-project`. Add `--editable` to include a portable project in the delivery folder.
+
+[Automatic production](docs/auto.md) · [Edit a project](docs/projects.md) · [Team handoff and scheduling](docs/publish.md)
+
+Delivery to an external HTTP endpoint needs a configured destination and an explicitly confirmed job. Scheduled jobs also need a running worker or system scheduler. There is no preconfigured social account.
+
+## A different coffee experiment
 
 [![Excerpt from the coffee shop promotion animation; click to download the full narrated version](docs/coffee.webp)](docs/coffee.mp4?raw=true)
 
 [Download the full narrated version · 1080p MP4](docs/coffee.mp4?raw=true)　[Chinese subtitles](docs/coffee.srt)　[Storyboard and data](assets/coffee/episode.json)　[Drawing code](assets/coffee/art.py)
 
-The preview above is a silent excerpt. The full video is **1 min 14 s · 6 shots · 3 chapters · narration synthesized with VoxCPM2**
+This earlier preview is silent. The full video is **1 min 14 s · 6 shots · 3 chapters · narration synthesized with VoxCPM2**
 
-A cup of coffee is discounted from 20 yuan to 16 yuan, while the variable cost per cup stays at 12 yuan. Daily sales rise from 100 cups to 150 cups: revenue increases by 400 yuan, but contribution margin decreases by 200 yuan. The animation first breaks down the price of one cup of coffee, then shows the feedback loop between discount and sales, and finally proposes a controlled store experiment.
+In this separate example, a cup of coffee is discounted from 20 yuan to 16 yuan, while the variable cost per cup stays at 12 yuan. Daily sales rise from 100 cups to 150 cups. Revenue increases by 400 yuan, but contribution margin decreases by 200 yuan. The animation first breaks down the price of one cup of coffee, then shows the feedback loop between discount and sales, and finally proposes a controlled store experiment.
 
 This is a fictional single-store case. Selling 200 cups would recover the original daily contribution margin of 800 yuan. Whether the promotion is profitable also depends on fixed costs, and whether it brings in additional purchases also needs control data.
 
@@ -29,12 +91,12 @@ The same calculation can also be explained in four portrait shots. The image bel
 | Question to explain | What the visuals can show | What the author needs to confirm |
 | --- | --- | --- |
 | Which step loses the most people? | Compare counts, proportions, and differences step by step with funnels and bar charts | The same group of people, the same observation period, and a clear denominator for each step |
-| Why is the team always firefighting? | The [support ticket case](assets/team/episode.json) uses a causal loop to show the relationship between patching issues and investing in prevention | Arrows represent mechanisms still to be verified; before-and-after changes alone cannot prove causality |
+| Why is the team always firefighting? | The [support ticket case](assets/team/episode.json) uses a causal loop to show the relationship between patching issues and investing in prevention | Arrows describe a hypothesis. Changes over time alone cannot prove causality |
 | Why are orders piling up? | Show inflow, processing, and remaining quantities with process and stock diagrams | Distinguish stock at a point in time from flow over a period of time |
 
-**Output specs**　Default 1920 × 1080 at 30 fps; 9∶16 portrait export is also supported. The shorter side can be 540, 720, 1080, 1440, or 2160 pixels. Subtitles are synced sentence by sentence; on-screen subtitles can be turned off while keeping the SRT. The actual length varies with narration, pauses, and recordings.
+**Video format.** The default is 1920 × 1080 at 30 fps. Portrait output is 1080 × 1920. Set the short side to 540, 720, 1080, 1440 or 2160 pixels. Turning off burned-in subtitles keeps the SRT file.
 
-**Production limits**　The command line reads structured storyboards. Raw spreadsheets and long texts first need to be organized into data, shots, and narration. The six built-in diagram types and the included cases all have landscape and portrait layouts. When third-party illustrations do not provide a portrait drawing function, they are scaled proportionally, and titles and subtitles are arranged separately. There is currently no automatic live-action generation or lip-sync feature. Facts, pronunciation, and visuals still need to be checked manually before export.
+**What to review.** The six base diagram types and the layout library support both orientations. Custom art without a portrait layout scales to fit. A presenter can open its mouth in response to voice amplitude. Check the pronunciation, numbers and framing yourself. Phoneme-level lip sync and live-action generation are outside the scope of this renderer.
 
 ## Installation and preview
 
@@ -67,7 +129,7 @@ python scripts/studio.py render work/episode
 
 ### Voice models and local files
 
-VoxCPM2 is used by default. There are also two optional presets, **IndexTTS 2.5** and **Qwen3-TTS CustomVoice**, which require you to set up separate environments and weights yourself. The voice models were not run for verification this time. Run `python scripts/studio.py engines` to see the options; see [model configuration and limitations](docs/voices.md) for details.
+VoxCPM2 is used by default. There are also two optional presets, **IndexTTS 2.5** and **Qwen3-TTS CustomVoice**, which require you to set up separate environments and weights yourself. The featured video uses VoxCPM2. The two optional engines have not been verified with live model inference. Run `python scripts/studio.py engines` to see the options; see [model configuration and limitations](docs/voices.md) for details.
 
 | Component | Purpose | How to get it |
 | --- | --- | --- |
@@ -79,7 +141,7 @@ Models and inference programs are stored outside the repository. The installatio
 
 **To use your own recordings**, assign an `audio` file inside the project to each narration sentence, which skips the model installation. Setting only `voice_ref` still requires the model to synthesize the narration. Please use recordings you are authorized to use. See [narration and storyboard format](references/format.md) for details.
 
-## Using it in Codex
+## The 20% discount prompt
 
 Place the repository in Codex's skills directory, with the folder named `lightpath-video`. Once the installation above is complete, you can make production requests directly.
 
@@ -87,7 +149,7 @@ Place the repository in Codex's skills directory, with the folder named `lightpa
 
 Built-in visuals include bar charts, flowcharts, causal loops, funnels, stock diagrams, and highlight frames. To change numbers, narration, or chapters, edit the [storyboard file](assets/starter/episode.json) in the project directly. If you need a specific visual treatment, you can write drawing logic in [art.py](assets/coffee/art.py).
 
-## How to reproduce the demo
+## Reproduce the 20% discount example
 
 First complete the installation and preview above, and install the narration components. If a project with the same name already exists, skip the first line. The example runs a local Python script via `--art`, so please make sure the code is trusted first.
 
@@ -98,7 +160,7 @@ python scripts/studio.py review work/coffee --art
 python scripts/studio.py render work/coffee --art
 ```
 
-The finished video is at `work/coffee/render/episode.mp4`. For the demo on the front page, noise at the end of three narration sentences was cleaned up manually, so the voice, pauses, and length may differ slightly when synthesized again. To look only at the storyboard, add `--rough` after `review` and view `work/coffee/rough/shots/`. Replace `coffee` with `team` in the commands to reproduce the [support case](docs/team.png).
+The finished video is at `work/coffee/render/episode.mp4`. For the older 20% discount video, noise at the end of three narration sentences was cleaned up manually, so the voice, pauses, and length may differ slightly when synthesized again. To look only at the storyboard, add `--rough` after `review` and view `work/coffee/rough/shots/`. Replace `coffee` with `team` in the commands to reproduce the [support case](docs/team.png).
 
 When modifying this case, check the data, assumptions, and narration in `episode.json`, as well as the numbers, labels, and per-sentence animations in `art.py`. Changing only the price will not automatically rewrite the narration.
 
@@ -125,7 +187,7 @@ The single-shot audio track is at `work/counter/audition/02/render/voice.wav`, a
 
 Mark each key sentence as one of 「铺垫、提问、讲解、转折、落点」. For example, `{"text":"反而少了两百块。","delivery":"转折","emphasis":"少了"}`. In charts that support emphasis sync, the change can appear along with “少了”. When word timestamps are unavailable, the program marks the estimated position. To check for skipped or extra words, provide a transcript or configure optional local speech recognition.
 
-- **Keep a consistent narrator**　The sample uses the included synthesized male voice reference. A custom `voice_style` disables the default reference. To keep the voice consistent, explicitly specify the same authorized `voice_ref`.
+- **Keep a consistent narrator**　The 20% discount example uses the included synthetic male reference. In the featured dialogue, the narrator and manager each have their own synthetic female voice. A custom `voice_style` disables the default reference. To keep the voice consistent, explicitly specify the same authorized `voice_ref`.
 - **Write and read separately**　A subtitle can read “营收涨了 20%”, while `read` specifies “营收涨了百分之二十”. Put emphasis and emotion in separate fields, and pay particular attention to amounts, discounts, and characters with multiple pronunciations.
 - **Listen before exporting**　Listen to the opening, the key calculations, and the ending. Voice and emotion may vary from sentence to sentence. After fixing skipped words or pauses, regenerate the audio track, subtitles, and video so the three stay in sync.
 
@@ -133,12 +195,14 @@ Mark each key sentence as one of 「铺垫、提问、讲解、转折、落点�
 
 ## Deliverables
 
+The table describes the local render directory. The `auto` and `deliver` commands also save `project.lightpath` and `project.zip`. The `render` command produces the video and covers without a portable archive. After a final export, a new review or preview uses `render/inspection/` to preserve that edition.
+
 | `work/episode/render/` | Purpose |
 | --- | --- |
 | `episode.mp4` | Finished video with on-screen subtitles, narration, and chapters, H.264 / AAC |
 | `captions.srt` | Subtitles for separate upload or editing |
 | `voice.wav` | Check narration pacing and pauses |
-| `shots/`、`review.json` | Check composition, subtitle reading speed, and chapter width |
+| `shots/` and `review.json` | Check composition, the closing frame, subtitle reading speed and chapter width |
 | `timing.json` | View subtitle frame ranges, emphasis trigger frames, and how positions were determined |
 | `listen_again` in `review.json` | Locate segments that need another listen by shot, sentence, and time |
 

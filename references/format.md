@@ -32,9 +32,15 @@
 - 音频定时以句为单位，`timing.json` 内 `start` 含起点、`end` 不含终点，单位为帧。时长偏离目标先调文案。`preview --seconds 10` 截取开头十秒，字幕和语音文件仍按完整工程生成。
 - 检查视频的三个目录或文件位置为 `render/shots/`、`render/review.json`、`render/episode.mp4`。`--rough` 的排练输出位于 `rough/`。`render` 默认 1080p，可用 `--height` 选择 540、720、1080、1440 或 2160。不要把预演当成成片。
 
+## 片尾与对话
+
+顶层 `follow` 默认启用，设为 `false` 关闭，或者直接填 1 至 20 字的单行文案。详见[片尾关注动画](../docs/identity.md#片尾关注动画)。片尾不增加解说字幕和章节。控制片长时记得留出片尾时间。
+
+顶层 `speakers` 为角色分配声线，台词上的 `speaker` 选择说话人。未指定角色的句子使用工程主播。见[双女声示例](../docs/dialogue.md)和[逐句选录](../docs/takes.md#角色)。
+
 ## 主播与情绪
 
-默认由本机 VoxCPM2 合成约 35 岁的普通话男声，浑厚有磁性，像在给餐饮老板分享实战经验。全片共用合成参考音 `assets/voice-energetic.wav`，无真人采样。工程顶层的 `voice_seed` 默认 2026，`voice_steps` 默认 10。
+默认由本机 VoxCPM2 合成约 35 岁的普通话男声，浑厚有磁性，像在给餐饮老板分享实战经验。未指定自定义声线或其他角色的默认主播使用合成参考音 `assets/voice-energetic.wav`，无真人采样。工程顶层的 `voice_seed` 默认 2026，`voice_steps` 默认 10。
 
 自定义音色可设 `"voice_style": "明亮的青年女声，语气自信，节奏轻快，重音清晰"`。指定 `voice_style`、更换种子或设 `"voice_ref": ""` 会取消默认参考音。长片可选一段满意的合成音或已获授权的 WAV 放进工程，设 `"voice_ref": "speaker.wav"` 统一音色。音色、参考音、种子、模型版本、读法、语速或情绪变化时，按新设置匹配缓存。
 

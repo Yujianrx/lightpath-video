@@ -128,6 +128,14 @@ class Stage:
         cue=self.lines[k]
         at=cue.get("hit",cue["start"]+30*fallback)
         return ease(((self.n-at)/30-delay)/duration)
+    def beat_time(self,k,name):
+        """Signed seconds from a named action in one spoken line."""
+        if not 0 <= k < len(self.lines) or name not in self.lines[k].get("beats",{}):
+            raise ValueError(f"第 {k+1} 句缺少动作 {name}，请检查 beats。")
+        return (self.n-self.lines[k]["beats"][name]["frame"])/30
+    def beat_at(self,k,name,duration=.42,delay=0):
+        if duration<=0:raise ValueError("动作时长需要大于零。")
+        return ease((self.beat_time(k,name)-delay)/duration)
     def enter(self,duration=.55,delay=0): return ease((self.t-delay)/duration)
     def by(self,k):
         if k>=len(self.lines):return 0
@@ -176,7 +184,7 @@ class Background:
             d.disc((x+sec*rate)%self.vw,120+(x*53%(self.vh-370)),r,"#C8B9FA",.32+.16*math.sin(sec*1.22+x))
 
 def chrome(d,st,spec):
-    n=st.n;total=st.plan["frames"]
+    n=st.n;total=st.plan["panels"][-1]["end"]
     if spec.get("series"):
         badge(d,107,77,.8,n/38)
         d.txt(158,76,spec["series"],32,"#DBDAF4",limit=755)

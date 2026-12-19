@@ -1,0 +1,50 @@
+{
+  "title": "来了更多人，成交率怎么低了？",
+  "identity": {"profile":"business","theme":"ocean","music":"warm","chime":false},
+  "note": "假设案例",
+  "character": {
+    "model":"host",
+    "shirt":"#2C87BC",
+    "accent":"#FFBF52",
+    "yaw":-6,
+    "glasses":true,
+    "position":"stage",
+    "parts":[{"bone":"chest","shape":"ball","color":"#EFFEE9","offset":[0.28,0.54,0.409],"scale":[0.047,0.045,0.012]}],
+    "keyframes":[{"time":2,"yaw":-17,"light":-29},{"time":5,"yaw":-7,"pitch":3}]
+  },
+  "cover": {"kind":"host","lines":["进店人多了","成交率反而低了？"],"highlight":1},
+  "data": {"before":100,"after":120,"buyers":30},
+  "derive": {"rate1":"round(100 * buyers / before, 1) if before > 0 else 0","rate2":"round(100 * buyers / after, 1) if after > 0 else 0"},
+  "rules": [
+    {"when":"before % 1 == 0 and after % 1 == 0 and buyers % 1 == 0","message":"进店人数和付款人数请填写整数。"},
+    {"when":"0 < buyers <= before < after","message":"本例两天付款人数相同且大于零，第二天进店人数更多。"},
+    {"when":"rate1 > rate2","message":"成交率保留一位小数时两天看起来相同。请提高显示精度或改用差距更明显的例子。"}
+  ],
+  "assumptions":["对比两天进店人数与付款人数，同一天同一人只计一次。"],
+  "scenes":[
+    {
+      "view":"host","chapter":"进店","headline":"进店人数",
+      "before":"{{before}} 人","detail":"{{after}} 人","values":"{{data}}",
+      "lines":[
+        {"id":"visit_a","text":"昨天进店 {{before}} 人。","read":"昨天进店{{before:cn}}人。","sync":"昨天","gesture":"wave"},
+        {"id":"visit_b","text":"今天来了 {{after}} 人。","read":"今天来了{{after:cn}}人。","sync":"{{after:cn}}","gesture":"point","sfx":{"change":["before","after"]}}
+      ]
+    },
+    {
+      "view":"host","chapter":"成交","headline":"付款人数",
+      "before":"昨天 {{buyers}} 人","detail":"今天 {{buyers}} 人",
+      "lines":[
+        {"id":"buy_a","text":"那付款的人呢？","gesture":"think","delivery":"提问","expression":"surprise"},
+        {"id":"buy_b","text":"两天都是 {{buyers}} 人。","read":"两天都是{{buyers:cn}}人。","sync":"都是","gesture":"nod","sfx":"tap"}
+      ]
+    },
+    {
+      "view":"host","chapter":"看分母","headline":"付款人数 ÷ 进店人数",
+      "before":"{{rate1:g}}%","detail":"{{rate2:g}}%","values":"{{data}}",
+      "lines":[
+        {"id":"rate_a","text":"付款人数没变，进店的人更多了。","gesture":"open","sync":"更多"},
+        {"id":"rate_b","text":"成交率就从 {{rate1:g}}% 降到 {{rate2:g}}%。","read":"成交率就从百分之{{rate1:cn}}降到百分之{{rate2:cn}}。","sync":"降到","gesture":"point","expression":"focus","sfx":{"change":["rate1","rate2"]}}
+      ]
+    }
+  ]
+}

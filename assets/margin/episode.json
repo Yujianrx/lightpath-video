@@ -1,0 +1,46 @@
+{
+  "title":{"$if":"delta<0","then":"多卖 {{extra}} 杯咖啡，怎么反而少赚 {{amount}} 元？","else":"咖啡降价后，多卖 {{extra}} 杯够吗？"},
+  "series":"光迹科普","note":"假设案例","theme":"classic","burn":true,"chime":false,
+  "identity":{"logo":"spark","music":{"style":"warm","gain":0.037,"duck":0.28}},
+  "speed":1.06,
+  "data":{"price":20,"cost":10,"discount":2,"before":100,"extra":20},
+  "derive":{
+    "after":"before + extra","new_price":"round(price-discount,2)","unit":"round(price-cost,2)",
+    "new_unit":"round(new_price-cost,2)","total":"round(unit*before,2)","new_total":"round(new_unit*after,2)",
+    "lost":"round(before*discount,2)","added":"round(extra*new_unit,2)","delta":"round(new_total-total,2)",
+    "amount":"abs(delta)","target":"-(-round(total*100)//max(round(new_unit*100),1))","trial":"target+1",
+    "trial_delta":"round(trial*new_unit-total,2)","needed":"target-before","gap":"target-after"
+  },
+  "rules":[
+    {"when":"price > 0 and cost >= 0 and discount > 0 and new_unit > 0 and price==round(price,2) and discount==round(discount,2) and cost==round(cost,2)","message":"金额最多到分，且降价后每杯仍需有正的贡献毛利。"},
+    {"when":"before>0 and extra>0 and before==floor(before) and extra==floor(extra)","message":"杯数需为正整数。"}
+  ],
+  "conclusions":[
+    {"when":"delta < 0","text":"多卖 {{extra}} 杯，贡献毛利仍少 {{amount}} 元。"},
+    {"when":"delta == 0","text":"多卖 {{extra}} 杯正好追平。"},
+    {"when":"delta > 0","text":"多卖 {{extra}} 杯，贡献毛利增加 {{amount}} 元。"}
+  ],
+  "assumptions":["假设同一时段只卖这一种咖啡，每杯变动成本保持 {{cost}} 元，固定成本不变，全场每杯优惠 {{discount}} 元。","贡献毛利按售价扣掉每杯变动成本计算。达到原贡献毛利至少要卖 {{target}} 杯。"],
+  "cover":{"kind":"margin","lines":["多卖 {{extra}} 杯",{"$if":"delta < 0","then":"反而少赚 {{amount}} 元？","else":{"$if":"delta == 0","then":"刚好追平？","else":"多赚 {{amount}} 元？"}}],"highlight":1},
+  "scenes":[
+    {"chapter":"多卖","view":"margin_hook","values":"{{data}}","lead":0,"tail":0.14,"lines":[
+      {"id":"margin_open","text":{"$if":"delta < 0","then":"咖啡多卖 {{extra}} 杯，怎么还少赚 {{amount}} 块？","else":"咖啡多卖 {{extra}} 杯，到底多赚了多少？"},"read":{"$if":"delta < 0","then":"咖啡多卖{{extra:cn}}杯，怎么还少赚{{amount:cn}}块？","else":"咖啡多卖{{extra:cn}}杯，到底多赚了多少？"},"sync":"多卖","delivery":"提问","pause":0.2}
+    ]},
+    {"chapter":"一杯账","view":"margin_cup","values":"{{data}}","lead":0.1,"lines":[
+      {"id":"margin_cost","text":"假设一杯卖 {{price}} 块，豆子、牛奶这些成本占 {{cost}} 块。","read":"假设一杯卖{{price:cn}}块，豆子、牛奶这些成本占{{cost:cn}}块。","sync":"成本"},
+      {"id":"margin_sale","text":"现在每杯便宜 {{discount}} 块，成本没变。","read":"现在每杯便宜{{discount:cn}}块，成本没变。","sync":"便宜","sfx":"down"},
+      {"id":"margin_unit","text":"每杯能留下的钱，从 {{unit}} 块变成了 {{new_unit}} 块。","read":"每杯能留下的钱，从{{unit:cn}}块变成了{{new_unit:cn}}块。","sync":"从","pause":0.24}
+    ]},
+    {"chapter":"两笔账","view":"margin_bridge","values":"{{data}}","lead":0.1,"lines":[
+      {"id":"margin_lost","text":"原来那 {{before}} 杯也打折，少收了 {{lost}} 块。","read":"原来那{{before:cn}}杯也打折，少收了{{lost:cn}}块。","sync":"也打折"},
+      {"id":"margin_added","text":"新卖的 {{extra}} 杯，能留下 {{added}} 块。","read":"新卖的{{extra:cn}}杯，能留下{{added:cn}}块。","sync":"留下","sfx":"up"},
+      {"id":"margin_balance","text":{"$if":"delta < 0","then":"两笔账一抵，还差 {{amount}} 块。","else":{"$if":"delta == 0","then":"两笔账一抵，正好打平。","else":"两笔账一抵，多了 {{amount}} 块。"}},"read":{"$if":"delta < 0","then":"两笔账一抵，还差{{amount:cn}}块。","else":{"$if":"delta == 0","then":"两笔账一抵，正好打平。","else":"两笔账一抵，多了{{amount:cn}}块。"}},"sync":"一抵","pause":0.32}
+    ]},
+    {"chapter":"追平线","view":"margin_target","values":"{{data}}","tail":0.6,"lines":[
+      {"id":"margin_now","text":"房租这些固定开支不变，卖 {{after}} 杯够吗？","read":"房租这些固定开支不变，卖{{after:cn}}杯够吗？","sync":"卖"},
+      {"id":"margin_target","text":"要赶上原来，至少得卖 {{target}} 杯。","read":"要赶上原来，至少得卖{{target:cn}}杯。","sync":"至少","sfx":"tap"},
+      {"id":"margin_trial","text":"卖到 {{trial}} 杯，就比原来多赚 {{trial_delta}} 块。","read":"卖到{{trial:cn}}杯，就比原来多赚{{trial_delta:cn}}块。","sync":"卖到","sfx":"up"},
+      {"id":"margin_ask","text":"下次打折前，先问一句，能多卖 {{needed}} 杯吗？","read":"下次打折前，先问一句，能多卖{{needed:cn}}杯吗？","delivery":"落点","pause":0.23}
+    ]}
+  ]
+}

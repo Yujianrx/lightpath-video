@@ -2,11 +2,73 @@
 
 # 光迹科普 · Lightpath Video
 
-给老板和运营团队用的中文经营科普动画工具。Codex 协助整理选题和脚本，本地渲染器把每句旁白与动态图解、字幕和章节对齐。
+**在 Codex 里说一句话，让 AI 做出整条中文动画。** 你可以讲清一道经营难题，把文章改成短视频，或给门店做一条操作演示。
 
-默认栏目名为「系统看经营」，画面采用黑底动态点阵和线条插画，用紫色突出重点，栏目名和风格都可按需调整。
+> 用光迹科普做条动画，讲讲咖啡降价。
 
-[试色与试听](references/direction.md) · [选择语音模型](docs/voices.md) · [重音同步与音频检查](docs/timing.md)
+一位咖啡店长试了这句话。看到动画里「多卖 20 杯，反而少赚 40 元」，她紧接着问了两句。「我只说了降价，这 40 块是哪儿来的？」「那改成多卖 25 杯呢？」
+
+[![一句需求变成咖啡动画，销量和贡献朝两个方向变化。点击查看有声成片](docs/dialogue.webp)](docs/dialogue.mp4?raw=true)
+
+**[播放双女声成片 · 70.7 秒 · 1080p](docs/dialogue.mp4?raw=true)** · [字幕](docs/dialogue.srt) · [片尾预览](docs/follow.mp4?raw=true) · [4∶3 横封](docs/dialogue-landscape.png) · [9∶16 竖封](docs/dialogue-portrait.png)
+
+上方动图为静音节选。完整视频由两位合成女声对话。约第 44 秒那声「哈」是用女声重演的尾音问题，紧接着可以听到单句补录后的效果。
+
+## 第一次使用
+
+1. [下载源码 ZIP](https://github.com/Yujianrx/lightpath-video/archive/refs/heads/main.zip)，解压后把 `lightpath-video-main` 改名为 `lightpath-video`，放进 `~/.codex/skills/`。确认能直接找到 `~/.codex/skills/lightpath-video/SKILL.md`。升级前先备份自己的改动。
+2. 在 Codex 新对话里说出选题，也可以附文章或表格。讲真实门店时请提供时间范围、售价和成本。用假设举例时，片中会注明「假设案例」。
+3. 看完后直接接着说「保留店长的声音，讲解员也换成女声，把多卖 20 杯改成 25 杯」。需要换电脑时再说「把可编辑工程也给我」。
+
+首次制作时，Codex 会检查本机的 Python、Skia、FFmpeg、ffprobe 和配音来源。随附的自动配音安装脚本适用于 Windows x64，首次下载约 2.96 GB 的模型权重。已有逐句录音时可以跳过语音模型。详见[安装与预演](#安装与预演)。
+
+默认拿到 **MP4 成片、SRT 字幕、横竖两张封面和作品说明**。工作区保留可编辑工程。制作、改稿和导出都能在 Codex 里完成。想手动调整画面时，可以另选独立的 Windows 导演台。
+
+## 改一个数字，结论怎么跟着变？
+
+片中的咖啡店原来卖 100 杯。每杯售价 20 元，变动成本 10 元。降价 2 元后，原来的 100 杯少收 200 元，每多卖一杯能补回 8 元。
+
+| 多卖杯数 | 新增贡献 | 与原来相比 |
+| --- | --- | --- |
+| 20 杯 | 160 元 | 少 40 元 |
+| 25 杯 | 200 元 | 刚好追平 |
+
+这里追平的是降价前的边际贡献。门店整体能否盈利，还要看固定成本。[数据联动](docs/data.md)让图形、数字、字幕和旁白共用一份计算。改数后，系统会指出哪些已声明的结论失效。写死在插画或文案里的内容仍需复核。
+
+## 从开场到片尾
+
+- **前三秒边说边演。** 说到「一句话」，需求弹出。说到「AI」，图标亮起。说到「做出整条动画」，杯子和金币动起来。[提炼重点](docs/focus.md) · [比较首镜](docs/shotplan.md) · [校准落点](docs/timing.md)
+- **让观众的问题带着故事走。** 给讲解员和店长分别选声线，满意的句子可以锁定。合成句出现明显的孤立尾音等问题时，系统会按条件尝试一次补录。[双人对话](docs/dialogue.md) · [选录与锁定](docs/takes.md)
+- **让画面讲清变化。** 可以用 [36 种动态构图](docs/layouts.md)、[3D 讲解员](docs/characters.md)，也可以为题目原创动画。下一期能[沿用栏目](docs/series.md)的配色、角标、配乐和声线设置。
+- **导出后再审片。** 系统检查成片、声音和动作时间，创作者复核数字、专名和读音。可以查看[解码后的画面](docs/screencheck.md)，或用[离线盲测包](docs/blindtest.md)请第一次看的观众判断静音开场是否讲清重点。
+- **留一句关注邀请。** 默认在正文后播放 2.2 秒[关注动画](docs/identity.md#片尾关注动画)，沿用本期图标和配色。直接说「片尾换成关注我，一起算清开店的账」或「这条不用关注提醒」。启用品牌片尾时，提醒合并在原来的 1.9 秒里。
+
+## 更多样片
+
+| 看样片 | 观察什么 | 示例工程 |
+| --- | --- | --- |
+| [会员复购 · 24 秒](docs/members.mp4?raw=true) | 复购人数增加，复购率一定提高吗？ | [members](assets/members/episode.json) |
+| [新品上市 · 静音 15 秒](docs/launch.mp4?raw=true) | 新品如何替代已有订单？ | [launch](assets/launch/episode.json) |
+| [成交率 · 约 17 秒](docs/host.mp4?raw=true) | 3D 角色怎样指向变化的数字？ | [host](assets/host/episode.json) |
+| [门店培训 · 竖屏 12 秒](docs/training.mp4?raw=true) | 满减门槛两边，收银结果有什么差别？ | [training](assets/training/episode.json) |
+
+样片数据均为假设。早期作品制作时尚未加入关注动画。下方的八折促销案例与双女声演示使用不同的售价和成本假设。
+
+## 在命令行复现改数
+
+新选题由 Codex 理解和编排，命令行读取已写好的工程。完成[环境准备](#安装与预演)后，在仓库根目录使用两个新的工作目录。
+
+```powershell
+python -B -X utf8 scripts/ready.py
+python -B -X utf8 scripts/studio.py auto work/margin --sample margin --output work/exports
+python -B -X utf8 scripts/studio.py auto work/revision --from-project work/margin/render/project.lightpath --set extra=25 --output work/exports
+```
+
+以上命令复现的是片中[咖啡算账](assets/margin/episode.json)的逻辑。首页双女声演示另有专门的绘图和录音。重跑已有工作目录时，去掉 `--sample` 和 `--from-project`。想让导出目录也带上可移交工程，加 `--editable`。
+
+[自动制片](docs/auto.md) · [在对话里改片](docs/projects.md) · [交付和定时队列](docs/publish.md)
+
+外发需要配置 HTTP 接收端并逐项确认任务。定时发送还需运行轮询器或配置系统调度。项目没有预设社交平台账号。
 
 ## 八折促销，多卖五成，划算吗？
 
@@ -34,7 +96,7 @@
 
 **成片规格**　默认 1920 × 1080、30 fps，也可导出 9∶16 竖屏。短边支持 540、720、1080、1440 和 2160 像素。字幕按句同步，可关闭画面字幕并保留 SRT。实际片长随读稿、停顿和录音变化。
 
-**制作边界**　命令行读取结构化分镜。原始表格和长文需要先整理成数据、镜头和解说。六种内置图解和随附案例均有横竖屏布局。第三方插画未提供竖版绘图函数时，会等比缩放并单独排列标题和字幕。当前没有自动实拍生成或人物口型同步功能。导出前仍需人工核对事实、读音和画面。
+**制作边界**　命令行读取结构化分镜。原始表格和长文需要先整理成数据、镜头和解说。六种基础图解、36 种动态模板和随附案例均可用于横竖屏。第三方插画未提供竖版绘图函数时，会等比缩放并单独排列标题和字幕。内置角色能随声音强弱开口。暂不提供音素级口型或自动实拍生成。导出前仍需人工核对事实、读音和画面。
 
 ## 安装与预演
 
@@ -63,11 +125,11 @@ python scripts/studio.py review work/episode
 python scripts/studio.py render work/episode
 ```
 
-`review` 会准备全片音轨、字幕和每个镜头的关键帧。先听读音、看断句，再执行 `render`。同一工程会复用已合成且内容和配音参数未变的语句。
+`review` 会准备全片音轨、字幕和每个镜头的关键帧。先听读音、看断句，再执行 `render`。同一工程会复用已合成且内容和配音参数未变的语句。已封存成片后，review 和 preview 写入 render/inspection，保留正式版。
 
 ### 语音模型与本地文件
 
-默认使用 VoxCPM2。另有 **IndexTTS 2.5** 和 **Qwen3-TTS CustomVoice** 两个可选预设，需自行配置独立环境和权重。本次未运行语音模型验证。运行 `python scripts/studio.py engines` 查看选项，详见[模型配置与限制](docs/voices.md)。
+默认使用 VoxCPM2。另有 **IndexTTS 2.5** 和 **Qwen3-TTS CustomVoice** 两个可选预设，需自行配置独立环境和权重。这两个可选引擎未随包进行真实模型推理验证。运行 `python scripts/studio.py engines` 查看选项，详见[模型配置与限制](docs/voices.md)。
 
 | 组件 | 作用 | 获取方式 |
 | --- | --- | --- |
@@ -79,7 +141,7 @@ python scripts/studio.py render work/episode
 
 **使用自己的录音**时，给每句解说指定工程内的 `audio` 文件即可跳过模型安装。只设置 `voice_ref` 仍需模型合成旁白。请使用已获授权的录音。详见[配音与分镜格式](references/format.md)。
 
-## 在 Codex 中使用
+## 八折促销案例的提问方式
 
 将仓库放在 Codex 的技能目录下，文件夹命名为 `lightpath-video`。完成上面的安装后，就可以直接提出制作要求。
 
@@ -87,7 +149,7 @@ python scripts/studio.py render work/episode
 
 内置柱状图、流程图、因果回路、漏斗、存量图和重点画面。修改数字、解说或章节时，直接编辑工程中的 [分镜文件](assets/starter/episode.json)。需要专门的视觉表达时，可以用 [art.py](assets/coffee/art.py) 编写绘图逻辑。
 
-## 如何复现演示
+## 如何复现八折促销案例
 
 先完成上面的安装与预演，并装好配音组件。若已有同名工程，跳过第一行。示例通过 `--art` 执行本地 Python 脚本，请先确认代码可信。
 
@@ -98,7 +160,7 @@ python scripts/studio.py review work/coffee --art
 python scripts/studio.py render work/coffee --art
 ```
 
-成片在 `work/coffee/render/episode.mp4`。首页演示对三句旁白末尾的杂音做了人工清理，重新合成时音色、停顿和片长可能略有差异。只看分镜时，可在 `review` 后加 `--rough`，查看 `work/coffee/rough/shots/`。把命令中的 `coffee` 换成 `team` 可复现[客服案例](docs/team.png)。
+成片在 `work/coffee/render/episode.mp4`。八折促销演示对三句旁白末尾的杂音做了人工清理，重新合成时音色、停顿和片长可能略有差异。只看分镜时，可在 `review` 后加 `--rough`，查看 `work/coffee/rough/shots/`。把命令中的 `coffee` 换成 `team` 可复现[客服案例](docs/team.png)。
 
 修改这个案例时，需同时检查 `episode.json` 的数据、假设和解说，以及 `art.py` 中的数字、标签和逐句动画。只改售价不会自动重写旁白。
 
@@ -125,7 +187,7 @@ python scripts/studio.py render work/counter --art --aspect 9:16 --brand
 
 把关键句标为「铺垫、提问、讲解、转折、落点」之一。例如 `{"text":"反而少了两百块。","delivery":"转折","emphasis":"少了"}`。在支持重音同步的图表中，变化可以跟着“少了”出现。没有词时间戳时，程序会标记估算位置。想检查漏读和多读，需提供转写或配置可选的本地语音识别。
 
-- **固定主播**　样片使用随附的合成男声参考音。自定义 `voice_style` 会停用默认参考音。需要统一音色时，显式指定同一份已授权的 `voice_ref`。
+- **固定主播**　八折促销样片使用随附的合成男声参考音。首页对话则让讲解员和店长分别使用两种合成女声。自定义 `voice_style` 会停用默认参考音。需要统一音色时，显式指定同一份已授权的 `voice_ref`。
 - **分开写和读**　字幕可写“营收涨了 20%”，用 `read` 指定“营收涨了百分之二十”。重音和情绪放在独立字段，尤其留意金额、折扣和多音字。
 - **先听再导出**　试听开场、关键计算与收尾。音色和情绪可能逐句变化。修正漏读或停顿后重新生成音轨、字幕和视频，保持三者同步。
 
@@ -133,12 +195,14 @@ python scripts/studio.py render work/counter --art --aspect 9:16 --brand
 
 ## 交付说明
 
+下表是本机渲染目录。`auto` 和 `deliver` 还会在这里保存 `project.lightpath` 和 `project.zip`。单独运行 `render` 生成视频和封面，不自动打包工程。
+
 | `work/episode/render/` | 用途 |
 | --- | --- |
 | `episode.mp4` | 带画面字幕、旁白和章节的成片，H.264 / AAC |
 | `captions.srt` | 单独上传或编辑的字幕 |
 | `voice.wav` | 检查旁白节奏和停顿 |
-| `shots/`、`review.json` | 检查构图、字幕阅读速度和章节宽度 |
+| `shots/`、`review.json` | 检查构图、关注动画、字幕阅读速度和章节宽度 |
 | `timing.json` | 查看字幕帧范围、重音触发帧及定位依据 |
 | `review.json` 中的 `listen_again` | 按镜头、句子和时间定位需要复听的片段 |
 

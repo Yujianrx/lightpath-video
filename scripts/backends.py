@@ -3,11 +3,46 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 
 HERE = Path(__file__).resolve().parent
 ENGINES = json.loads((HERE.parent/"presets/voices.json").read_text(encoding="utf8"))
+
+
+class VoiceFiles(dict):
+    """Like the local request-to-path dict, with keys for approved portable takes."""
+    def __init__(self,files):
+        super().__init__(files)
+        self.portable={}
+
+
+def portable_index(cache):
+    file=cache/"recordings.json"
+    if not file.exists():return {"files":{},"portable":{}}
+    if file.is_symlink() or cache.resolve()!=cache.parent.resolve()/".voice-cache":
+        raise ValueError("便携配音索引必须放在工程内的 .voice-cache")
+    data=json.loads(file.read_text(encoding="utf-8-sig"))
+    if (not isinstance(data,dict) or data.get("version")!=1 or
+            not all(isinstance(data.get(k),dict) for k in ("files","portable"))):
+        raise ValueError("无法读取工程的便携配音索引")
+    return data
+
+
+def verify_cached(cache,path,index,required=False):
+    """Require verified local bytes for an indexed recording. No external path lookups."""
+    relative=".voice-cache/"+path.name
+    expected=index["files"].get(relative)
+    if not required and relative not in index["files"]:return
+    if (not expected or path.resolve()!=cache.resolve()/path.name or not path.is_file()
+            or hashlib.sha256(path.read_bytes()).hexdigest()!=expected):
+        raise ValueError("定稿录音缺失或校验失败，请重新解压工程。"+relative)
+
+
+def _revision():
+    revision=os.getenv("LIGHTPATH_MODEL_REVISION")
+    return hashlib.sha256(revision.encode()).hexdigest() if revision else None
 
 
 def engine(spec):
@@ -68,7 +103,24 @@ def optional_voice(spec, cache, spoken, style, seed, reference, convert):
     def output(req):
         digest = hashlib.sha256(json.dumps([1, ident, req], sort_keys=True).encode()).hexdigest()
         return cache / f"{name}-{digest}.wav"
-    result = {req: output(req) for req in spoken}
+    result = VoiceFiles({req: output(req) for req in spoken})
+    # Only a deliberately bundled manifest can override local absolute-path keys.
+    # Request text, performance, reference and model name remain part of the match.
+    index=portable_index(cache)
+    for req in spoken:
+        portable_id=hashlib.sha256(json.dumps(
+            ["lightpath-voice-1",profile["model"],settings,ident[-1],req],sort_keys=True).encode()).hexdigest()
+        saved=index["portable"].get(portable_id)
+        revision=_revision()
+        if saved is not None:
+            if not isinstance(saved,dict) or not re.fullmatch(
+                    r"\.voice-cache/"+re.escape(name)+r"-[a-f0-9]{64}\.wav",str(saved.get("file",""))):
+                raise ValueError("定稿录音引用无效")
+            if revision is None or revision==saved.get("revision"):
+                revision=saved.get("revision")
+                result[req]=cache/Path(saved["file"]).name
+                verify_cached(cache,result[req],index,required=True)
+        result.portable[req]=(portable_id,revision)
     missing = [req for req in spoken if not result[req].is_file()]
     if missing:
         with tempfile.TemporaryDirectory(dir=cache) as td:
