@@ -1,6 +1,14 @@
 English | [简体中文](README.zh-CN.md)
 
-# 光迹科普 · Lightpath Video
+# Lightpath Director 1.1 · 光迹导演台
+
+**[Download the Windows x64 installer · 68.8 MiB](https://github.com/Yujianrx/lightpath-video/raw/refs/heads/director-windows/downloads/LightpathDirector-Setup.exe)** · [Verify the download](docs/windows.md) · [Build from source](windows/README.md) · [Codex skill on main](https://github.com/Yujianrx/lightpath-video/tree/main)
+
+Open a finished Lightpath video, select a shot, and send the saved changes back to its Codex conversation. No prompt to copy. The Chinese-language desktop app is optional. If you just want to make videos in Codex, [install the standalone skill](https://github.com/Yujianrx/lightpath-video/tree/main#try-it-in-codex).
+
+[![Lightpath Director with the original animation, shot list and editable dialogue](docs/director-windows.png)](docs/windows.md)
+
+## Make a video with Lightpath Video
 
 **Describe a video in one sentence. Codex writes the script, animates the explanation and delivers a narrated video in Chinese.** Revise it in the same conversation, or open a shot in the optional Windows editor and send your changes back to Codex.
 
@@ -40,8 +48,6 @@ At 25 extra cups the shop recovers its original contribution margin. This says n
 ## Edit a shot in Lightpath Director
 
 Want to hear the same two voices with the revised numbers? Open the video in **光迹导演台 1.1** and change the extra sales from 20 to 25 in the data panel. The editor can send the saved storyboard and the changes since the original cut straight to Codex. Leave the instructions blank or add a detail such as “Keep the two voices and retake just that line.”
-
-[![Lightpath Director showing the coffee animation, six shots, the original subtitle track and the button to send edits to Codex](docs/director-windows.png)](https://github.com/Yujianrx/lightpath-video/tree/director-windows)
 
 1. Select a video under **Codex 成片**. The editor matches local exports to their projects. Use **选择工作区** if you keep them elsewhere.
 2. Choose **让 Codex 修改 → 保存并交给 Codex**. If several conversations match the workspace, choose the one that made the video. The editor remembers your choice. **打开对话** opens the chat without submitting edits.

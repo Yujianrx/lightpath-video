@@ -51,7 +51,7 @@ class DeliveryTests(unittest.TestCase):
             self.assertIn("spoken.wav",archive.namelist())
             self.assertIn(".voice-cache/recordings.json",archive.namelist())
             self.assertIn("engine/scripts/studio.py",archive.namelist())
-            for filename in ("desk.py","desk.js","desk.html","desktop.py"):
+            for filename in ("desk.py","desk.js","desk.html","desktop.py","codex_bridge.py","film_library.py"):
                 self.assertNotIn("engine/scripts/"+filename,archive.namelist())
             archive.extractall(unpacked)
         subprocess.run([sys.executable,"-B","-X","utf8","engine/scripts/studio.py","check","."],
