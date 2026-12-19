@@ -2,7 +2,9 @@
 
 # 光迹科普 · Lightpath Video
 
-**在 Codex 里说一句话，让 AI 做出整条中文动画。** 你可以讲清一道经营难题，把文章改成短视频，或给门店做一条操作演示。
+**只说一句话，AI 就能帮你做出整条动画。** 在 Codex 里描述选题，光迹科普会写脚本、画分镜、配音、剪辑，交付带字幕的中文视频。想改片，接着在原对话里说就行。想亲手调某个镜头，也可以用 Windows 版光迹导演台。
+
+[安装光迹科普技能](#第一次使用) · [看双女声成片](docs/dialogue.mp4?raw=true) · [了解光迹导演台](#在光迹导演台里改一个镜头)
 
 > 用光迹科普做条动画，讲讲咖啡降价。
 
@@ -22,7 +24,7 @@
 
 首次制作时，Codex 会检查本机的 Python、Skia、FFmpeg、ffprobe 和配音来源。随附的自动配音安装脚本适用于 Windows x64，首次下载约 2.96 GB 的模型权重。已有逐句录音时可以跳过语音模型。详见[安装与预演](#安装与预演)。
 
-默认拿到 **MP4 成片、SRT 字幕、横竖两张封面和作品说明**。工作区保留可编辑工程。制作、改稿和导出都能在 Codex 里完成。想手动调整画面时，可以另选独立的 Windows 导演台。
+默认拿到 **MP4 成片、SRT 字幕、横竖两张封面和作品说明**。工作区保留可编辑工程。不装导演台，也能直接在 Codex 里完成制作、改稿和导出。
 
 ## 改一个数字，结论怎么跟着变？
 
@@ -34,6 +36,20 @@
 | 25 杯 | 200 元 | 刚好追平 |
 
 这里追平的是降价前的边际贡献。门店整体能否盈利，还要看固定成本。[数据联动](docs/data.md)让图形、数字、字幕和旁白共用一份计算。改数后，系统会指出哪些已声明的结论失效。写死在插画或文案里的内容仍需复核。
+
+## 在光迹导演台里改一个镜头
+
+想看多卖 25 杯的版本？在**光迹导演台 1.1** 里打开成片，把案例数据里的 20 改成 25。导演台会保存分镜，把相对原片的改动交给 Codex。修改要求可以留空，也可以补一句「保留两位女生的声音，只重录改过的那句话」。
+
+[![光迹导演台打开咖啡降价案例，左侧选分镜，右侧改台词，右上角直接交给 Codex 修改](docs/director-windows.png)](https://github.com/Yujianrx/lightpath-video/tree/director-windows)
+
+1. 在「Codex 成片」点开视频。导演台会在本机匹配成片和工程。作品存在其他目录时，点「选择工作区」。
+2. 改好后点「让 Codex 修改 → 保存并交给 Codex」，不用复制提示词。同一工作区有多个对话时，选一次原对话，导演台会记住。只想回看讨论，点「打开对话」即可。
+3. 等 Codex 在副本里制作新版，期间保留导演台窗口。自绘镜头预览显示原片，改动要等重新渲染后才能看到。请保留工程，单独一份 MP4 无法还原分镜。
+
+**[下载光迹导演台 1.1.0 · Windows x64](https://github.com/Yujianrx/lightpath-video/raw/refs/heads/director-windows/downloads/LightpathDirector-Setup.exe)** · [安装说明与校验值](https://github.com/Yujianrx/lightpath-video/blob/director-windows/docs/windows.md) · [独立分支与源码](https://github.com/Yujianrx/lightpath-video/tree/director-windows)
+
+支持 Windows 10 和 11，需要 WebView2。安装包未签名。本地编辑可离线使用，提交制作任务会使用本机登录的 Codex 账号。直接跳转需要安装 Codex 桌面版并在 Windows 注册链接。
 
 ## 从开场到片尾
 

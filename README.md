@@ -2,7 +2,9 @@ English | [简体中文](README.zh-CN.md)
 
 # 光迹科普 · Lightpath Video
 
-**Give Codex one sentence and get a narrated Chinese animation.** Lightpath Video is a Codex skill for explaining a business decision, turning an article into a short video or showing a team how a process works.
+**Describe a video in one sentence. Codex writes the script, animates the explanation and delivers a narrated video in Chinese.** Revise it in the same conversation, or open a shot in the optional Windows editor and send your changes back to Codex.
+
+[Install the Codex skill](#try-it-in-codex) · [Watch the demo](docs/dialogue.mp4?raw=true) · [Explore the Windows editor](#edit-a-shot-in-lightpath-director)
 
 > 用光迹科普做条动画，讲讲咖啡降价。
 
@@ -22,7 +24,7 @@ The preview loops silently. The full video uses two synthetic female voices. The
 
 On first use, Codex checks the local environment. Rendering needs Python, Skia, FFmpeg and ffprobe. The included speech installer targets Windows x64 and downloads about 2.96 GB of model weights. Providing a recording for every line lets you skip the speech model. See [setup and voice options](#installation-and-preview).
 
-You get **an MP4, an SRT file, two covers and a description**. The editable project stays in the workspace. The separate Windows editor is optional. You can create, revise and export the entire video in Codex.
+You get **an MP4, an SRT file, two covers and a description**. The editable project stays in the workspace. You can create, revise and export the entire video in Codex without installing the editor.
 
 ## What changes when you edit one number?
 
@@ -34,6 +36,20 @@ The shop starts at 100 cups. Each cup sells for ¥20 and costs ¥10 in variable 
 | 25 | ¥200 | ¥0 |
 
 At 25 extra cups the shop recovers its original contribution margin. This says nothing about whether the shop covers its fixed costs. In a [data-linked project](docs/data.md), the figures, narration and chart update together. The engine flags conclusions whose declared conditions no longer hold. Review any hard-coded claims or custom drawings separately.
+
+## Edit a shot in Lightpath Director
+
+Want to hear the same two voices with the revised numbers? Open the video in **光迹导演台 1.1** and change the extra sales from 20 to 25 in the data panel. The editor can send the saved storyboard and the changes since the original cut straight to Codex. Leave the instructions blank or add a detail such as “Keep the two voices and retake just that line.”
+
+[![Lightpath Director showing the coffee animation, six shots, the original subtitle track and the button to send edits to Codex](docs/director-windows.png)](https://github.com/Yujianrx/lightpath-video/tree/director-windows)
+
+1. Select a video under **Codex 成片**. The editor matches local exports to their projects. Use **选择工作区** if you keep them elsewhere.
+2. Choose **让 Codex 修改 → 保存并交给 Codex**. If several conversations match the workspace, choose the one that made the video. The editor remembers your choice. **打开对话** opens the chat without submitting edits.
+3. Keep the editor running while Codex works on a separate copy. For custom drawings, the player shows the original cut until Codex renders the revision. An MP4 alone cannot restore the storyboard.
+
+**[Download Lightpath Director 1.1.0 for Windows x64](https://github.com/Yujianrx/lightpath-video/raw/refs/heads/director-windows/downloads/LightpathDirector-Setup.exe)** · [Setup and checksum](https://github.com/Yujianrx/lightpath-video/blob/director-windows/docs/windows.md) · [Source and build instructions](https://github.com/Yujianrx/lightpath-video/tree/director-windows/windows)
+
+The editor has a Chinese interface and requires Windows 10 or 11 with WebView2. The installer is unsigned. Local editing works offline. Sending a task uses your signed-in Codex account. Opening a chat requires the Codex desktop app and its Windows link handler.
 
 ## How the video comes together
 

@@ -2,6 +2,10 @@
 
 同一工作区只需说「把第二镜的 40 人改成 50 人，重新导出」。换设备时，附上之前索取的 .lightpath 或工程 ZIP，再写修改要求。无须手动解压或打开编辑软件。
 
+## 从成片找回对话
+
+在 Windows 上想先看画面再修改，可以选用[光迹导演台](https://github.com/Yujianrx/lightpath-video/blob/director-windows/docs/windows.md)。在「Codex 成片」里选视频，点「让 Codex 修改」。选「打开对话」只查看原讨论，选「保存并交给 Codex」会保存分镜、核对变更并提交任务。找不到唯一对话时，选择对应对话或新建对话。自绘工程预览的是原片，修改后由 Codex 在副本中重绘。
+
 ## Codex 怎样续改
 
 优先找回保存的工程。使用 `auto` 或 `deliver` 时，工作区的 `render/` 里自动保留 `project.lightpath` 和 `project.zip`，同一次导出这两份内容完全一致。有原始工程时在工作副本里改。使用数据字段先试算再写回，检查已经失效的原结论。
