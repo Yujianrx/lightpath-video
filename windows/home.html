@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data:; base-uri 'none'; form-action 'none'">
+  <title>光迹导演台</title>
+  <link rel="stylesheet" href="home.css">
+  <script defer src="home.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="folder" viewBox="0 0 24 24">
+      <path d="M3 19V5c0-1 .8-1.8 1.8-1.8H9l2.8 3H19c1.1 0 2 .9 2 2v1.1"/>
+      <path d="M3 18.5 5.6 11a1.9 1.9 0 0 1 1.8-1.3h13.1c1.2 0 1.7.9 1.3 2.1L19.4 19c-.3 1-1.1 1.5-2.1 1.5H4.6c-1.1 0-1.9-.9-1.6-2Z"/>
+    </symbol>
+    <symbol id="question" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.2"/><path d="M9.1 9a3 3 0 1 1 4.2 2.8c-1 .5-1.3 1.1-1.3 2M12 16.8v.2"/>
+    </symbol>
+    <symbol id="file" viewBox="0 0 24 24">
+      <path d="M13.5 2.5h-8A1.5 1.5 0 0 0 4 4v16c0 .9.7 1.5 1.5 1.5h13c.8 0 1.5-.7 1.5-1.5V9ZM13.5 2.5V9H20"/>
+      <path d="m10 11.8 4.3 2.7-4.3 2.7Z" stroke-width="1.3"/>
+    </symbol>
+    <symbol id="add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24">
+      <path d="M4 20l4.8-1L21 6.8a1.8 1.8 0 0 0 0-2.5L19.7 3a1.8 1.8 0 0 0-2.5 0L5 15.2Zm11-14 3.6 3.6"/>
+    </symbol>
+    <symbol id="spark" viewBox="0 0 24 24">
+      <path d="M10 4c.7 6.2 1.5 7.4 8 8-6.5.8-7.3 1.9-8 8-.7-6.1-1.5-7.2-8-8 6.5-.6 7.3-1.8 8-8Z" fill="currentColor"/>
+      <path d="M18 1.5v6m-3-3h6"/>
+    </symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M20.5 10a8.5 8.5 0 1 0-.8 6M20.5 4.7V10h-5.3"/></symbol>
+    <symbol id="find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="jump" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  </svg>
+  <header>
+    <div class="bar shell">
+      <div class="logo">
+        <svg viewBox="0 0 60 60" aria-hidden="true">
+          <ellipse cx="30" cy="30" rx="28" ry="12" stroke="#c8adff" stroke-width="3.5" transform="rotate(-34 30 30)"/>
+          <circle cx="30" cy="30" r="9" fill="#b494ff" stroke="none"/>
+          <path d="M44 4l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#75f3cb" stroke="none"/>
+        </svg>
+        光迹导演台
+      </div>
+      <div class="status" role="status">
+        <span id="ffmpeg" hidden>视频导出</span>
+        <span id="voice" hidden>本地配音</span>
+      </div>
+      <button class="icon help" data-action="help" title="使用帮助  F1" aria-label="使用帮助" aria-keyshortcuts="F1">
+        <svg><use href="#question"/></svg>
+      </button>
+      <button class="secondary open" data-action="open" aria-keyshortcuts="Control+O" title="打开 MP4、工程包或分镜  Ctrl+O">
+        <svg><use href="#folder"/></svg><span id="open-label">打开文件</span>
+      </button>
+      <button class="primary" id="new"><svg><use href="#spark"/></svg>用 Codex 新建</button>
+    </div>
+    <div id="progress" hidden></div>
+  </header>
+  <main class="shell">
+    <div id="error" role="alert" hidden></div>
+    <div id="task" hidden>
+      <span id="task-message" role="status"></span>
+      <button class="link" data-action="jump" hidden>打开对话<svg><use href="#jump"/></svg></button>
+    </div>
+    <div class="toolbar">
+      <nav role="tablist" aria-label="影片和工程">
+        <button id="films-tab" role="tab" aria-controls="films-panel" aria-selected="true">
+          Codex 成片<span id="count" hidden></span>
+        </button>
+        <button id="recent-tab" role="tab" aria-controls="recent-panel" aria-selected="false" tabindex="-1">最近编辑</button>
+        <button id="examples-tab" role="tab" aria-controls="examples-panel" aria-selected="false" tabindex="-1">示例</button>
+      </nav>
+      <div class="tools" id="film-tools">
+        <label id="search" hidden>
+          <svg><use href="#find"/></svg><input type="search" id="query" placeholder="搜索片名" aria-label="搜索片名" maxlength="180" autocomplete="off">
+        </label>
+        <button class="icon" data-action="refresh" title="刷新成片" aria-label="刷新成片">
+          <svg><use href="#refresh"/></svg>
+        </button>
+        <button class="link" id="pick" data-action="workspace"><svg><use href="#folder"/></svg>选择工作区</button>
+      </div>
+      <button class="link" data-action="folder" id="library" hidden><svg><use href="#folder"/></svg>工程文件夹</button>
+    </div>
+    <section id="films-panel" role="tabpanel" aria-labelledby="films-tab">
+      <span id="scan-status" class="sr" role="status"></span>
+      <div id="films"></div>
+      <div id="welcome" class="start">
+        <svg class="launch-art" viewBox="0 0 340 310" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="edge" x1="63" y1="40" x2="252" y2="237" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#f2edff"/><stop offset=".34" stop-color="#c1a2ff"/><stop offset="1" stop-color="#795ae0"/>
+            </linearGradient>
+            <linearGradient id="glass" x1="100" y1="81" x2="277" y2="208" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#9e7efa"/><stop offset=".52" stop-color="#7256df"/><stop offset="1" stop-color="#46349d"/>
+            </linearGradient>
+            <linearGradient id="orbit" x1="24" y1="201" x2="313" y2="117" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#917fc7" stop-opacity="0"/><stop offset=".38" stop-color="#b192ff"/>
+              <stop offset=".8" stop-color="#defcfb"/><stop offset="1" stop-color="#71f6d5" stop-opacity=".05"/>
+            </linearGradient>
+            <radialGradient id="star"><stop stop-color="#afffee" stop-opacity=".9"/><stop offset="1" stop-color="#68ffeb" stop-opacity="0"/></radialGradient>
+            <pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#bea8ff" opacity=".25"/></pattern>
+            <path id="tile" d="M109 108a14 14 0 0 1 12-14l130-22c8-1 14 3 14 11v106c0 8-5 14-13 15l-130 23c-8 1-13-4-13-12Z"/>
+          </defs>
+          <rect x="32" y="1" width="307" height="305" fill="url(#dots)"/>
+          <ellipse cx="189" cy="159" rx="164" ry="87" transform="rotate(-37 189 159)" stroke="#b29bff" opacity=".19"/>
+          <ellipse cx="189" cy="159" rx="147" ry="106" transform="rotate(28 189 159)" stroke="#b29bff" opacity=".17" stroke-dasharray="3 6"/>
+          <path d="M40 238C15 185 255 44 318 75" stroke="#a88dff" opacity=".42"/>
+          <g class="frames">
+            <use href="#tile" transform="translate(47 -29)" fill="#a385ff" fill-opacity=".08" stroke="#ac89ff" stroke-opacity=".52"/>
+            <use href="#tile" transform="translate(23 -14)" fill="#7255bf" fill-opacity=".54" stroke="#bb9cff" stroke-opacity=".86"/>
+            <use href="#tile" fill="#5031c0" transform="translate(0 5)"/>
+            <use href="#tile" fill="url(#glass)" stroke="url(#edge)" stroke-width="2.2"/>
+            <path d="m119 112 131-23v93l-131 23Z" fill="#342169" fill-opacity=".5" stroke="#e2d6ff" stroke-opacity=".34"/>
+            <path d="M126 102 247 81M126 216l121-21" stroke="#e0d6ff" stroke-width="5.5" stroke-dasharray="7 9" opacity=".77"/>
+            <path d="M167 129c0-5 4-8 9-6l35 15c5 3 5 8 0 12l-35 27c-5 3-9 1-9-4Z" fill="#4a2cb5"/>
+            <path d="M167 125c0-5 4-8 9-6l35 15c5 3 5 8 0 12l-35 27c-5 3-9 1-9-4Z" fill="#f4edff"/>
+          </g>
+          <path d="M318 75C391 110 90 277 40 238" stroke="url(#orbit)" stroke-width="2"/>
+          <g class="flare">
+            <circle cx="272" cy="159" r="21" fill="url(#star)"/>
+            <path d="m272 142 4 13 13 4-13 4-4 13-4-13-13-4 13-4Z" fill="#b0ffef"/>
+          </g>
+          <path d="m108 52 3 10 9 3-9 3-3 10-3-10-9-3 9-3Zm110 182 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z" fill="#d9c8ff"/>
+          <circle cx="87" cy="147" r="3" fill="#ac9aff"/><circle cx="166" cy="37" r="3" fill="#f6d69a"/>
+        </svg>
+        <div class="intro">
+          <h1 id="greeting">正在查找 Codex 成片…</h1>
+          <p id="hint" hidden>选择存放成片的 Codex 工作区，自动匹配可编辑的工程。</p>
+          <button class="secondary" data-action="workspace" id="choose" hidden>
+            <svg><use href="#folder"/></svg>选择工作区
+          </button>
+        </div>
+      </div>
+      <div id="not-found" class="empty" hidden>
+        <svg><use href="#find"/></svg><p>没有找到匹配的片名</p>
+        <button class="link" id="clear">清空搜索</button>
+      </div>
+    </section>
+    <section id="recent-panel" role="tabpanel" aria-labelledby="recent-tab" hidden>
+      <div id="recent"></div>
+      <div class="empty">
+        <svg><use href="#file"/></svg>
+        <p>还没有编辑过的工程</p>
+        <button class="link" id="back-to-films">查看 Codex 成片</button>
+      </div>
+    </section>
+    <section id="examples-panel" role="tabpanel" aria-labelledby="examples-tab" hidden>
+      <h2 id="examples-title">从示例新建</h2>
+      <div class="grid">
+        <button data-sample="members"><img src="media/members.png" alt="新会员中，谁又回来了？"><span>会员复购<svg><use href="#add"/></svg></span></button>
+        <button data-sample="launch"><img src="media/launch.png" alt="新品卖了 300 份，一单都没多？"><span>新品销量<svg><use href="#add"/></svg></span></button>
+        <button data-sample="host"><img src="media/host.png" alt="进店人多了，成交率反而低了？"><span>3D 讲解员<svg><use href="#add"/></svg></span></button>
+        <button data-sample="training"><img src="media/training.png" alt="差一块，还能用券吗？"><span>收银培训<svg><use href="#add"/></svg></span></button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="composer" aria-labelledby="compose-title">
+    <div class="compose-head">
+      <h2 id="compose-title">让 Codex 制作视频</h2>
+      <button id="dismiss" class="icon" aria-label="关闭"><svg><use href="#close"/></svg></button>
+    </div>
+    <textarea id="request" placeholder="用动画讲讲咖啡降价后，为什么多卖 20 杯却少赚 40 元？" maxlength="5000" aria-label="视频选题和要求" autofocus></textarea>
+    <p id="compose-error" role="alert" hidden></p>
+    <div class="compose-actions">
+      <button id="cancel" class="link">取消</button>
+      <button class="primary" id="submit" disabled><svg><use href="#spark"/></svg>交给 Codex 制作</button>
+    </div>
+  </dialog>
+</body>
+</html>

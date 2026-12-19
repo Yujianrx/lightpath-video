@@ -1,6 +1,14 @@
 [English](README.md) | 简体中文
 
-# 光迹科普 · Lightpath Video
+# 光迹导演台 1.1 · Windows
+
+**[下载 Windows x64 安装包 · 68.8 MiB](https://github.com/Yujianrx/lightpath-video/raw/refs/heads/director-windows/downloads/LightpathDirector-Setup.exe)** · [安装与校验](docs/windows.md) · [从源码构建](windows/README.md) · [返回光迹科普主项目](https://github.com/Yujianrx/lightpath-video/blob/main/README.zh-CN.md)
+
+打开已经做好的视频，选中镜头，改台词或数据，直接交给原来的 Codex 对话继续制作。只想一句话生成视频，可以直接[安装主分支的光迹科普技能](https://github.com/Yujianrx/lightpath-video/blob/main/README.zh-CN.md#第一次使用)。
+
+[![光迹导演台打开咖啡降价案例，左栏选择镜头，右栏修改台词，右上角交给 Codex](docs/director-windows.png)](docs/windows.md)
+
+## 用光迹科普制作第一条视频
 
 **只说一句话，AI 就能帮你做出整条动画。** 在 Codex 里描述选题，光迹科普会写脚本、画分镜、配音、剪辑，交付带字幕的中文视频。想改片，接着在原对话里说就行。想亲手调某个镜头，也可以用 Windows 版光迹导演台。
 
@@ -40,8 +48,6 @@
 ## 在光迹导演台里改一个镜头
 
 想看多卖 25 杯的版本？在**光迹导演台 1.1** 里打开成片，把案例数据里的 20 改成 25。导演台会保存分镜，把相对原片的改动交给 Codex。修改要求可以留空，也可以补一句「保留两位女生的声音，只重录改过的那句话」。
-
-[![光迹导演台打开咖啡降价案例，左侧选分镜，右侧改台词，右上角直接交给 Codex 修改](docs/director-windows.png)](https://github.com/Yujianrx/lightpath-video/tree/director-windows)
 
 1. 在「Codex 成片」点开视频。导演台会在本机匹配成片和工程。作品存在其他目录时，点「选择工作区」。
 2. 改好后点「让 Codex 修改 → 保存并交给 Codex」，不用复制提示词。同一工作区有多个对话时，选一次原对话，导演台会记住。只想回看讨论，点「打开对话」即可。

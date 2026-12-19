@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' file:; img-src 'self' file: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>光迹科普 · 新会员与回头客</title>
+<style>
+:root{--bg:#0a0b17;--paper:#f8f6ff;--muted:#bbbad1;--lilac:#b59bff;--sea:#68f2d2;--gold:#ffda7b;--stroke:#383950;--track:#303148}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;color:var(--paper);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(ellipse 48% 530px at 72% 237px,#2e1d574d,transparent),linear-gradient(180deg,#11102700 52%,#080914);min-height:100vh}
+button,input,select{font:inherit}button,a{color:inherit;cursor:pointer}button{background:none;border:0;padding:0}a{text-decoration:none}
+a:hover,button:hover{color:var(--sea)}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:5px}
+[hidden]{display:none!important}
+.wrap{width:min(1090px,89vw);margin:auto}
+header,nav,.row,.actions,footer,.logo,.options,.heading{display:flex;align-items:center}
+header,.row,.heading,footer{justify-content:space-between}
+header{height:79px;border-bottom:1px solid #2a2b40}
+.logo{font-weight:800;font-size:22px;letter-spacing:.03em;gap:10px}.logo svg{width:46px}
+nav{font-size:14px;font-weight:500;color:#d5d4e4;gap:34px}
+nav a:last-child{display:inline-flex;align-items:center;gap:6px}nav svg{width:13px}
+.hero{display:grid;grid-template-columns:51% 49%;position:relative;align-items:center;min-height:335px;padding:14px 0 22px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(42px,4.28vw,62px);line-height:1.27;letter-spacing:-.043em;font-weight:800}
+h1 b{font-weight:inherit}h1 span{display:inline-block;color:var(--gold);position:relative}
+h1 span svg{position:absolute;bottom:-7px;left:-1%;width:104%;transform:rotate(-1deg)}
+.art{display:block;width:100%;max-height:328px;overflow:visible}
+#bag{animation:lift 4.2s ease-in-out infinite;transform-origin:center}
+#bright{animation:twinkle 3.3s ease-in-out infinite;transform-origin:480px 91px}
+@keyframes lift{50%{transform:translateY(-6px) rotate(1.5deg)}}@keyframes twinkle{50%{transform:scale(1.22) rotate(8deg)}}
+.actions{gap:25px;margin-top:36px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 23px;border-radius:99px;font-size:15px;font-weight:700;line-height:1.5;background:var(--paper);color:#18142a;white-space:nowrap;transition:transform .2s}
+.pill:hover{transform:translateY(-2px);background:var(--sea);color:#081e22}
+.pill svg,.link svg{height:18px;width:18px;flex:none}
+.link{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--muted)}
+.panel{position:relative;background:linear-gradient(135deg,#1b1b33 0%,#121324 80%);border:1px solid #393858;border-radius:26px;padding:28px 36px 30px;box-shadow:0 24px 80px #07071666}
+.heading{gap:9px}
+h2{font-size:23px;line-height:1.4;letter-spacing:-.025em}.heading .link{color:#ccc0f7}.heading .link:hover{color:var(--sea)}
+.game{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(275px,1fr);gap:7%;align-items:center;margin:26px 0 25px}
+.compare{display:grid;gap:20px}
+.row{gap:12px;margin-bottom:8px}
+.row b{font-size:15px;font-weight:550;color:#c6c8dc}
+.row .frac{margin-right:auto;font-weight:600;font-size:16px;color:#d4d4e4}
+.frac strong{font-size:24px;line-height:1.2;color:var(--paper)}
+.row .rate{font:700 27px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:-.045em;color:var(--col)}
+.track{background:var(--track);height:13px;position:relative;border-radius:8px}
+.track i{display:block;background:linear-gradient(90deg,color-mix(in srgb, var(--col) 64%,#462775),var(--col));height:100%;border-radius:inherit;position:relative;width:0;transition:width .48s cubic-bezier(.22,.88,.18,1)}
+.track i::after{content:"";position:absolute;width:12px;height:12px;top:50%;right:0;transform:translate(50%,-50%);border-radius:100%;background:#fff;box-shadow:0 0 16px 3px var(--col)}
+.track::after{position:absolute;top:-5px;left:var(--goal);width:2px;height:23px;background:var(--gold);content:"";border-radius:5px;transform:translateX(-50%);transition:left .48s}
+.controller{font-size:15px;min-width:0}
+.controller label{font-weight:600}
+.controller output{font-size:25px;font-weight:700;color:var(--sea);letter-spacing:-.02em;line-height:1.2}
+input[type=range]{display:block;margin:13px 0 14px;width:100%;height:23px;accent-color:var(--sea);cursor:pointer}
+.options{gap:8px}
+.options button{border:1px solid #454462;border-radius:12px;min-height:43px;flex:1;padding:8px 5px;font-size:15px;font-weight:600;white-space:nowrap}
+.options button[aria-pressed=true]{background:#263f43;color:var(--sea);border-color:#58c4b5}
+.panel .summary{border-top:1px solid var(--stroke);display:flex;gap:25px;align-items:center;justify-content:space-between;padding-top:21px}
+p#story{font-weight:600;font-size:18px;line-height:1.55}
+#changed{margin-top:6px;font-size:14px;color:var(--gold)}
+#changed del{text-decoration-color:#ef957a}
+.save{background:#b79dff}
+.save:hover{background:#d1beff}
+footer{padding:28px 2px 36px;gap:20px;color:var(--muted);font-size:14px}
+footer button,footer a{color:#d5cef6;font-weight:600}
+footer .links{display:flex;gap:26px}
+dialog{color:var(--paper);background:#17182b;width:min(530px,94vw);padding:28px;border-radius:22px;border:1px solid #474661;box-shadow:0 35px 100px #0009}
+dialog::backdrop{background:#060710c9;backdrop-filter:blur(6px)}
+dialog .heading{margin-bottom:21px}
+.close{font-size:27px;line-height:1;width:35px;height:35px;border:1px solid var(--stroke);border-radius:50%}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.inputs label{font-size:14px;color:#d2d0e7}
+.inputs input{display:block;width:100%;border:1px solid #484862;background:#0e1021;color:var(--paper);padding:10px 12px;border-radius:11px;font-size:18px;margin-top:6px}
+dialog p{line-height:1.72;color:#c3c3df;font-size:15px}dialog p+p{margin-top:15px}dialog strong{color:var(--paper)}
+dialog code{font:14px/1.5 Consolas,monospace;color:var(--sea);overflow-wrap:anywhere}
+dialog .actions{justify-content:space-between;margin-top:22px}dialog .link{color:var(--lilac)}
+dialog .issue{color:#ffbc8e;margin-top:10px}
+#sample{width:min(1100px,95vw);padding:15px}#sample video{width:100%;display:block;border-radius:12px;max-height:73vh;background:#080812}
+#sample .heading{margin:0 0 13px 6px}#sample h2{font-size:17px}
+@media(max-width:850px){
+ .wrap{width:91vw}.game{gap:5%;grid-template-columns:1.3fr 1fr}.panel{padding:25px}.hero{min-height:302px}nav{gap:20px}
+ .actions{gap:16px}.pill{padding:11px 17px}.options button{font-size:14px}
+}
+@media(max-width:670px){
+ header{height:64px}.logo{font-size:18px;gap:6px}.logo svg{width:36px}
+ nav{font-size:13px;gap:17px}nav a:last-child{display:none}
+ .hero{display:block;min-height:0;position:relative;padding:29px 0 24px}
+ .art{position:absolute;width:40%;right:0;top:10px;pointer-events:none}
+ h1{font-size:clamp(28px,5.6vw,36px);line-height:1.33;letter-spacing:-.05em}
+ .hero .actions{margin-top:23px;gap:19px}
+ .hero .pill{font-size:14px;gap:7px;padding:10px 16px}
+ .link{font-size:14px;gap:5px}.link svg{width:16px}
+ .panel{padding:21px 18px;border-radius:21px}
+ .panel h2{font-size:19px}.game{display:block;margin:19px 0}.compare{gap:16px}
+ .row .rate{font-size:23px}.row .frac{font-size:14px}.frac strong{font-size:21px}.row b{font-size:14px}
+ .controller{margin-top:24px;padding-top:17px;border-top:1px solid var(--stroke)}
+ .controller output{font-size:21px}.controller label{font-size:14px}input[type=range]{margin:8px 0 10px}.options button{font-size:14px}
+ .panel .summary{display:block;padding-top:16px}p#story{font-size:16px}#changed{font-size:13px}
+ .save{margin-top:15px;width:100%;font-size:15px}.track{height:11px}.track::after{height:21px}
+ footer{align-items:start;flex-direction:column;gap:9px;padding:19px 1px 30px;font-size:13px}
+ footer .links{width:100%;justify-content:space-between;gap:6px}
+ dialog{padding:19px}dialog h2{font-size:20px}
+}
+@media(max-width:440px){
+ h1{font-size:clamp(25px,6.8vw,30px)}
+ .art{top:16px;width:39%;right:-2%}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+<div class="logo">
+<svg viewBox="0 0 54 45" aria-hidden="true">
+<g transform="rotate(-30 27 22)"><ellipse cx="27" cy="22" rx="25" ry="11.6" fill="none" stroke="#f4f4ff" stroke-width="2"/><ellipse cx="27" cy="22" rx="11.4" ry="22.1" fill="none" stroke="#b699ff" stroke-width="2"/><circle cx="27" cy="22" r="4.5" fill="#aa77ff"/></g>
+<path fill="#68f2d2" d="m47 3 1.5 5.3L54 10l-5.5 1.7L47 17l-1.5-5.3L40 10l5.5-1.7Z"/></svg>
+光迹科普</div>
+<nav aria-label="资料"><a href="docs/layouts.png" target="_blank" rel="noopener">图解模板</a><a href="docs/start.md" target="_blank" rel="noopener">上手指南</a><a href="README.md" target="_blank" rel="noopener">使用文档<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 14 14 2 M4 2H14V12" stroke="currentColor" fill="none" stroke-width="1.8"/></svg></a></nav>
+</header>
+<main>
+<section class="hero">
+<div>
+<h1><b id="question">新会员多了，</b><br><span>回头客<svg viewBox="0 0 190 14" aria-hidden="true"><path d="M3 12Q85 0 186 8Q148 6 92 12" fill="none" stroke="#ffda7b" stroke-width="4" stroke-linecap="round"/></svg></span><b id="ending">也多了吗？</b></h1>
+<div class="actions">
+<button class="pill" id="watch"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3Q4 1.6 5.6 2.5L17 9Q18.5 10 17 11L5.6 17.5Q4 18 4 17Z" fill="currentColor"/></svg>播放原片</button>
+<button class="link" id="tour"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 8A8 8 0 1 1 4 15 M4 3V8H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>演示一遍</span></button>
+</div>
+</div>
+<svg class="art" viewBox="0 0 580 360" aria-hidden="true">
+<defs>
+<radialGradient id="haze"><stop stop-color="#733ec5" stop-opacity=".47"/><stop offset="1" stop-color="#6e38cb" stop-opacity="0"/></radialGradient>
+<linearGradient id="purple" x1="0" y1=".1" x2=".8" y2="1"><stop stop-color="#d2b9ff"/><stop offset="1" stop-color="#8353ee"/></linearGradient>
+<pattern id="grain" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#f7eaff" opacity=".35"/></pattern>
+<path id="spark" d="M0-20 4-5 20 0 4 5 0 20-4 5-20 0-4-5Z"/>
+</defs>
+<ellipse cx="280" cy="167" rx="304" ry="188" fill="url(#haze)"/>
+<g transform="rotate(-15 290 181)" fill="none" stroke="#9070d6"><ellipse cx="290" cy="181" rx="284" ry="107" stroke-opacity=".48"/><ellipse cx="290" cy="181" rx="258" ry="130" stroke-opacity=".25" stroke-dasharray="3 8"/><circle cx="574" cy="181" r="4.5" fill="#cbaffe"/></g>
+<g transform="translate(158 24) rotate(12 128 90)">
+<rect x="1" y="6" width="239" height="145" rx="19" fill="#18162d"/>
+<rect width="239" height="145" fill="#57d7be" stroke="#ede8ff" stroke-width="3.6" rx="19"/>
+<circle cx="56" cy="70" r="39" fill="#208f87"/><path stroke="#cffff5" stroke-linecap="round" stroke-width="9" d="M117 45h77M117 65h51"/>
+<circle cx="199" cy="109" r="21" fill="url(#grain)"/>
+</g>
+<g transform="translate(55 90) rotate(-14 146 85)">
+<rect y="7" width="292" height="180" fill="#221837" stroke="#221837" stroke-width="5" rx="22"/>
+<rect width="292" height="180" rx="22" fill="url(#purple)" stroke="#fff5db" stroke-width="4"/>
+<path d="M109 2h52L71 178H18Z" fill="#fff" opacity=".08"/>
+<circle cx="83" cy="89" r="54" fill="#fff3d9"/>
+<g transform="translate(83 90)">
+<path d="M-40 10Q-46-43-9-44 36-51 38-9L41 19Q37 36 2 32T-40 10" fill="#20162f"/>
+<path d="M-28 43Q-22 22-1 24 23 21 28 43Q3 63-28 43" fill="#ff784f"/>
+<path d="M-7 11V31Q0 41 7 31V11" fill="#ffb985"/>
+<circle r="32" cy="-4" fill="#ffc698"/>
+<path d="M-36-9Q-10-10 1-30 21-9 36-12 31-44-5-42-34-39-36-9" fill="#20162f"/>
+<g fill="#23162f"><ellipse cx="-12" cy="-2" rx="3" ry="4.5"/><ellipse cx="12" cy="-2" rx="3" ry="4.5"/></g><path d="M-8 12Q-1 20 8 12" fill="none" stroke="#251833" stroke-width="3" stroke-linecap="round"/>
+<g fill="#ff855f"><ellipse cx="-22" cy="9" rx="6" ry="3"/><ellipse cx="22" cy="9" rx="6" ry="3"/></g></g>
+<path d="M158 59h84M158 82h57" fill="none" stroke="#fff7e8" stroke-width="10" stroke-linecap="round"/>
+<g fill="none" stroke="#fff7e8" stroke-width="2.5">
+<circle fill="#fff7e8" cx="163" cy="123" r="7"/><circle fill="#fff7e8" cx="187" cy="123" r="7"/><circle cx="211" cy="123" r="7"/><circle cx="235" cy="123" r="7"/></g>
+<use href="#spark" fill="#fff7e8" transform="translate(261 24) scale(.7)"/>
+</g>
+<ellipse cx="354" cy="327" rx="134" ry="12" fill="#070814" opacity=".7"/>
+<g id="bag">
+<g transform="translate(359 234) rotate(9)">
+<g transform="translate(-34 -93) rotate(-25)"><rect x="-31" y="-44" width="62" height="99" rx="8" fill="#fff4dc" stroke="#241630" stroke-width="4"/>
+<rect x="-31" y="-26" width="62" height="48" fill="#61eac5"/><rect x="-35" y="-49" width="70" height="12" rx="5" fill="#45285e"/></g>
+<g transform="translate(47 -96) rotate(17)">
+<rect x="-28" y="-66" width="56" height="165" rx="28" fill="#ef813c" stroke="#fff0ce" stroke-width="4"/>
+<path d="M-13-31 9-44M-13-5 9-18M-13 21 9 8" fill="none" stroke="#fff0ce" stroke-linecap="round" stroke-width="7"/>
+</g>
+<path d="M-103-51H109L98 91H-81Z" fill="#f4813e" stroke="#20162f" stroke-linejoin="round" stroke-width="6"/>
+<path d="M-103-51H69L61 87H-83Z" fill="#ffcd5b"/>
+<path d="M-102-50H108" fill="none" stroke="#fff3d8" stroke-width="6" stroke-linecap="round"/>
+<path d="M-57-25Q-55 18-16 18 25 18 28-25" stroke="#20162f" fill="none" stroke-width="7" stroke-linecap="round"/>
+<circle cx="-13" cy="53" r="23" fill="#46265f"/><use href="#spark" transform="translate(-13 53) scale(.9)" fill="#fff7ed"/>
+<path d="M66-38 104-38 99 82 62 83Z" fill="url(#grain)"/>
+</g>
+</g>
+<g id="bright"><use href="#spark" transform="translate(480 91)" fill="#ffd370"/></g><use href="#spark" transform="translate(60 59) scale(.93)" fill="#ffe593"/>
+<use href="#spark" transform="translate(138 296) scale(.88)" fill="#60f2d4"/><use href="#spark" transform="translate(501 264) scale(.67)" fill="#f7f2ff"/>
+<circle cx="104" cy="80" r="4" fill="#bc9dfd"/><circle cx="49" cy="267" r="4" fill="#eba6f9"/>
+</svg>
+</section>
+
+<section class="panel" aria-labelledby="view-title">
+<div class="heading">
+<h2 id="view-title">入会后 <span id="days">30</span> 天复购率</h2>
+<button class="link" id="edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14 16.7 2.6Q17.6 1.7 18.5 2.6L21.5 5.5Q22.4 6.4 21.5 7.3L10 19 3 21Z M14 5 19 10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>改数据</button>
+</div>
+<div class="game">
+<div class="compare">
+<div style="--col:var(--lilac)">
+<div class="row"><b>上批</b><span class="frac"><strong id="old-count">40</strong> / <span id="old-total">200</span> 人</span><span class="rate" id="old-rate">20%</span></div>
+<div class="track" aria-hidden="true"><i id="old-track"></i></div>
+</div>
+<div style="--col:var(--sea)">
+<div class="row"><b>这批</b><span class="frac"><strong id="count">40</strong> / <span id="total">260</span> 人</span><span class="rate" id="rate">15.4%</span></div>
+<div class="track" aria-hidden="true"><i id="track"></i></div>
+</div>
+</div>
+<div class="controller">
+<div class="row"><label for="repeats">这批回来买第二次的有</label><output id="repeats-now" for="repeats">40 人</output></div>
+<input id="repeats" type="range" min="0" max="260" value="40">
+<div class="options" aria-label="快速试算"></div>
+</div>
+</div>
+<div class="summary">
+<div aria-live="polite" aria-atomic="true"><p id="story"></p><p id="changed" hidden></p></div>
+<button id="save" class="pill save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V15M6 10 12 16 18 10M3 17V21H21V17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>下载分镜</button>
+</div>
+</section>
+</main>
+<footer><span>假设案例，入会当天首购。</span><div class="links"><button id="launch">打开本地编辑器</button><button id="skill">安装为 Codex 技能</button></div></footer>
+</div>
+<dialog id="sample" aria-labelledby="clip-title">
+<div class="heading"><h2 id="clip-title">新会员与回头客 · 原版样片</h2><button class="close" aria-label="关闭">×</button></div>
+<video controls playsinline preload="none" src="docs/members.mp4"></video>
+<p id="video-error" class="issue" hidden>请完整解压文件夹后再试，或直接打开 <a class="link" href="docs/members.mp4" target="_blank" rel="noopener">members.mp4</a>。</p>
+</dialog>
+<dialog id="settings" aria-labelledby="edit-title">
+<div class="heading"><h2 id="edit-title">修改会员数据</h2><button class="close" aria-label="关闭">×</button></div>
+<form id="numbers">
+<div class="inputs">
+<label>上批新会员<input required type="number" name="before" min="1" max="99999"></label>
+<label>上批复购人数<input required type="number" name="return_before" min="0" max="99999"></label>
+<label>这批新会员<input required type="number" name="now" min="1" max="99999"></label>
+<label>这批复购人数<input required type="number" name="return_now" min="0" max="99999"></label>
+<label>再试一个人数<input required type="number" name="trial" min="0" max="99999"></label>
+<label>观察天数<input required type="number" name="period" min="1" max="9999"></label>
+</div>
+<p class="issue" id="incorrect" role="alert"></p>
+<div class="actions"><button type="button" class="link" id="reset">恢复示例</button><button class="pill save" type="submit">应用数据</button></div>
+</form>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+<div class="heading"><h2 id="guide-title">继续制作自己的片子</h2><button class="close" aria-label="关闭">×</button></div>
+<p>把下载的 <code>episode.json</code> 单独放进一个新文件夹。浏览器若给文件名加了序号，请先去掉。</p>
+<p><strong>Windows</strong> 在解压目录双击 <code>启动光迹.cmd</code>。</p>
+<p><strong>macOS 或 Linux</strong> 在解压目录打开终端，运行 <code>python3 start.py</code>。</p>
+<p>编辑器需要 Python 3.11 或更新版本。首次使用按 <strong>D</strong> 准备绘图环境，随后按 <strong>O</strong> 打开新文件夹。</p>
+<div class="actions"><a class="link" href="docs/start.md" target="_blank" rel="noopener">查看上手指南 ↗</a><a class="link" href="README.md" target="_blank" rel="noopener">使用文档 ↗</a></div>
+</dialog>
+<dialog id="codex" aria-labelledby="skill-title">
+<div class="heading"><h2 id="skill-title">在 Codex 里用光迹科普</h2><button class="close" aria-label="关闭">×</button></div>
+<p>将整个 <code>lightpath-video</code> 文件夹复制到用户目录下的 <code>.codex/skills/</code>。如果已有旧版，先备份。</p>
+<p>按<a class="link" href="docs/start.md" target="_blank" rel="noopener">上手指南</a>准备绘图环境。重启 Codex 后，打开存有分镜的项目，试试这句。</p>
+<p><strong>$lightpath-video 用这个文件夹里的 episode.json 做两版静音开场，先给我看 15 秒试演。</strong></p>
+</dialog>
+<noscript>请启用 JavaScript 体验互动。也可以直接打开 <a href="docs/members.mp4">会员样片</a>。</noscript>
+<script type="application/json" id="episode">{"title": "新增 {{now}} 人，有多少人回来买第二次？", "series": "光迹科普", "note": "假设案例", "aspect": "16:9", "speed": 1.04, "burn": true, "chime": false, "data": {"before": 200, "now": 260, "return_before": 40, "return_now": 40, "period": 30, "trial": 50}, "derive": {"gain": "now - before", "rate_before": "100 * return_before / before", "rate_now": "100 * return_now / now", "trial_rate": "100 * trial / now", "target": "ceil(return_before * now / before)", "gap": "trial * before - return_before * now"}, "rules": [{"when": "before > 0 and now > 0 and period > 0", "message": "请给出正数的入会人数和观察天数。"}, {"when": "0 <= return_before <= before and 0 <= return_now <= now and 0 <= trial <= now", "message": "复购人数和试算人数应在对应批次人数以内。"}], "conclusions": [{"when": "return_now == return_before", "text": "两批回来的都是 {{return_before}} 人。"}, {"when": "return_now > return_before", "text": "这批回来的人更多。"}, {"when": "rate_now < rate_before", "text": "这批复购率比上批低。"}, {"when": "return_now < return_before", "text": "这批回来的人更少。"}, {"when": "rate_now > rate_before", "text": "这批复购率比上批高。"}, {"when": "rate_now == rate_before", "text": "两批的复购率一样。"}, {"when": "gap < 0", "text": "试算 {{trial}} 人还没有追平。"}, {"when": "gap == 0", "text": "试算 {{trial}} 人刚好追平。"}, {"when": "gap > 0", "text": "试算 {{trial}} 人时，复购率已超过上批。"}], "assumptions": ["面包店示例。顾客入会当天首购，按人去重，分别从入会日观察满 {{period}} 天。复购只统计这段时间内回来买过第二次的人。", "本批实际示例值为 {{return_now}} 人。{{trial}} 人是另一次试算，{{target}} 人是复购率不低于上批所需的最少人数。"], "cover": {"kind": "members", "lines": ["{{now}} 位新会员", "谁又回来了？"], "highlight": 1}, "scenes": [{"chapter": "回头客", "view": "members_hook", "alternatives": [{"view": "members_hook"}, {"view": "members_tracks"}], "values": "{{data}}", "lead": 0, "tail": 0.12, "lines": [{"id": "members_open", "text": {"$if": "gain > 0", "then": "新会员多了，回头客也多了吗？", "else": "这一批新会员，有多少回头客？"}, "delivery": "提问", "sync": "回头客", "pause": 0.28}]}, {"chapter": "追平线", "view": "members_rates", "values": "{{data}}", "lines": [{"id": "members_before", "text": "上批 {{before}} 人，回来 {{return_before}} 人。", "read": "上批{{before:cn}}人，回来{{return_before:cn}}人。", "sync": "回来", "pause": 0.09}, {"id": "members_now", "text": "这批 {{now}} 人，回来 {{return_now}} 人。", "read": "这批{{now:cn}}人，回来{{return_now:cn}}人。", "sync": "回来", "pause": 0.18, "sfx": {"change": ["return_before", "return_now"]}}, {"id": "members_try", "text": {"$if": "trial != return_now", "then": "换成 {{trial}} 人呢？", "else": "看这 {{trial}} 人的占比。"}, "read": {"$if": "trial != return_now", "then": "换成{{trial:cn}}人呢？", "else": "看这{{trial:cn}}人的占比。"}, "delivery": "提问", "sync": "{{trial:cn}}人", "pause": 0.28}, {"id": "members_compare", "text": {"$if": "trial > return_before and gap < 0", "then": "人多了，比例却还低。", "else": {"$if": "gap < 0", "then": "占比还低于上批。", "else": {"$if": "gap > 0", "then": "占比超过了上批。", "else": "占比刚好追平了。"}}}, "pause": 0.23}, {"id": "members_target", "text": {"$if": "target * before == return_before * now", "then": "{{target}} 人，刚好追平。", "else": "至少 {{target}} 人，才不低于上批。"}, "read": {"$if": "target * before == return_before * now", "then": "{{target:cn}}人，刚好追平。", "else": "至少{{target:cn}}人，才不低于上批。"}, "sync": "{{target:cn}}人", "delivery": "落点", "pause": 0.43}]}, {"chapter": "观察期", "view": "members_window", "values": "{{data}}", "tail": 0.45, "lines": [{"id": "members_first", "text": "这里假设，入会当天就买了第一次。", "sync": "入会"}, {"id": "members_period", "text": "从各自入会那天起，都看满 {{period}} 天，", "read": "从各自入会那天起，都看满{{period:cn}}天，", "sync": "看满"}, {"id": "members_end", "text": "再比有多少人回来买第二次。", "delivery": "落点", "sync": "回来"}]}]}</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const sample=JSON.parse($('episode').textContent);
+let data={...sample.data},baseline=data.return_now,animation=null;
+const fmt=(n,p=1)=>Number(n.toFixed(p)).toString();
+const target=()=>Math.ceil(data.now*data.return_before/data.before);
+function show(){
+ const a=data.before, b=data.now, x=data.return_before, y=data.return_now;
+ const base=100*x/a, current=100*y/b;
+ const precision=base!==current&&fmt(base)===fmt(current)?6:1;
+ const scale=Math.min(100,Math.max(base,100*data.trial/b,100*baseline/b,1)*1.2);
+ // As the new rate grows, both tracks always share a scale and zero.
+ const width=Math.max(scale,current);
+ const end=target();
+ $('question').textContent=b>a?'新会员多了，':b<a?'新会员少了，':'新会员没变，';
+ $('ending').textContent=b>a?'也多了吗？':b<a?'也少了吗？':'也没变吗？';
+ $('days').textContent=data.period;
+ $('old-count').textContent=x;$('old-total').textContent=a;
+ $('count').textContent=y;$('total').textContent=b;
+ $('old-rate').textContent=fmt(base,precision)+'%';
+ $('rate').textContent=fmt(current,precision)+'%';
+ $('old-track').style.width=100*base/width+'%';
+ $('track').style.width=100*current/width+'%';
+ document.querySelector('.compare').style.setProperty('--goal',100*base/width+'%');
+ $('repeats').max=b;
+ $('repeats').value=y;
+ $('repeats-now').textContent=y+' 人';
+ $('repeats').setAttribute('aria-valuetext',y+' 人');
+ document.querySelectorAll('.options button').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.n)===y)));
+ const delta=y-x, sign=a*y-b*x;
+ const people=delta===0?'复购人数没变':('复购人数'+(delta>0?'多':'少')+'了 '+Math.abs(delta)+' 人');
+ const rate=sign===0?'复购率正好追平':sign>0?'复购率'+(delta<=0?'反而':'')+'更高':'复购率'+(delta>0?'却':'')+'更低';
+ $('story').textContent=people+'，'+rate+'。';
+ const claims=[];
+ if(delta!==0)claims.push('复购人数没变');
+ if(sign>=0)claims.push('这批复购率更低');
+ if(a*data.trial>=b*x)claims.push('第二次试算还未追平');
+ $('changed').hidden=!claims.length;
+ $('changed').textContent=claims.length?'原结论已失效 · '+claims.map(v=>'“'+v+'”').join('、'):'';
+}
+function stop(){
+ clearInterval(animation);animation=null;
+ $('tour').querySelector('span').textContent='演示一遍';
+}
+function choose(n){data.return_now=n;show()}
+function presets(){
+ const box=document.querySelector('.options');
+ box.replaceChildren();
+ const goal=target();
+ const values=[...new Set([baseline,data.trial,goal])];
+ for(const n of values){
+  const btn=document.createElement('button');
+  btn.dataset.n=n;btn.textContent=n+' 人';
+  btn.setAttribute('aria-label','试算 '+n+' 人复购');
+  btn.onclick=()=>{stop();choose(n)};
+  box.appendChild(btn);
+ }
+ show();
+}
+$('tour').onclick=()=>{
+ if(animation!==null){stop();return}
+ const values=[baseline,data.trial,target()];
+ let i=0;
+ choose(values[0]);$('tour').querySelector('span').textContent='停止演示';
+ animation=setInterval(()=>{choose(values[++i]);if(i===values.length-1)stop()},1800);
+};
+$('repeats').oninput=e=>{stop();choose(Number(e.target.value))};
+$('save').onclick=()=>{
+ stop();
+ const episode={...sample,data:{...data}};
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(episode,null,2)],{type:'application/json'}));
+ link.download='episode.json';document.body.appendChild(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+};
+function toggle(id){stop();$(id).showModal()}
+$('edit').onclick=()=>{
+ $('incorrect').textContent='';
+ for(const k of Object.keys(data))$('numbers').elements.namedItem(k).value=data[k];
+ toggle('settings')
+};
+$('reset').onclick=()=>{
+ data={...sample.data};baseline=data.return_now;presets();$('settings').close()
+};
+$('numbers').onsubmit=e=>{
+ e.preventDefault();
+ const next={};
+ for(const [key,val] of new FormData(e.currentTarget))next[key]=Number(val);
+ const error=next.return_before>next.before?'上批复购人数超过了上批会员总数。':next.return_now>next.now||next.trial>next.now?'这批复购人数和试算人数都不能超过 '+next.now+' 人。':'';
+ $('incorrect').textContent=error;
+ if(error)return;
+ data=next;baseline=data.return_now;presets();$('settings').close()
+};
+document.querySelectorAll('.close').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
+const film=document.querySelector('video');
+$('watch').onclick=()=>{toggle('sample');film.play().catch(()=>{if(film.error)$('video-error').hidden=false})};
+$('sample').onclose=()=>film.pause();
+$('skill').onclick=()=>toggle('codex');
+$('launch').onclick=()=>toggle('guide');
+presets();
+</script>
+</body>
+</html>
