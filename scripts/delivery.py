@@ -186,6 +186,8 @@ def _archive(archive,root,out,spec,raw,art):
         put(".voice-cache/recordings.json",out/"recordings.json")
         for folder in ["scripts","presets"]:
             for f in (ROOT/folder).rglob("*"):
+                if folder=="scripts" and f.name in ("desk.py","desk.js","desk.html","desktop.py","codex_bridge.py","film_library.py"):
+                    continue
                 if f.is_file() and f.suffix in (".py",".json",".js",".html",".css"):
                     put("engine/"+f.relative_to(ROOT).as_posix(),f)
         for f in (ROOT/"assets").iterdir():

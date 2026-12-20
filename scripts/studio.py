@@ -3,7 +3,7 @@ from pathlib import Path
 import sys,os,shutil,subprocess
 sys.dont_write_bytecode=True
 from prepare import PYTHON, voice_ready, ENGINE, WEIGHTS
-if __name__=="__main__" and not os.getenv("LIGHTPATH_USE_CURRENT") and PYTHON.is_file() and Path(sys.prefix).resolve()!=PYTHON.parent.parent.resolve() and Path(sys.executable).absolute()!=PYTHON.absolute():
+if __name__=="__main__" and not os.getenv("LIGHTPATH_DESKTOP") and not os.getenv("LIGHTPATH_USE_CURRENT") and PYTHON.is_file() and Path(sys.prefix).resolve()!=PYTHON.parent.parent.resolve() and Path(sys.executable).absolute()!=PYTHON.absolute():
     raise SystemExit(subprocess.call([str(PYTHON),"-B","-X","utf8",str(Path(__file__).resolve()),*sys.argv[1:]]))
 import math,json,argparse,re,importlib.util
 import skia as sk
@@ -248,7 +248,8 @@ def commit(directory,old,new):
 def main():
     ap=argparse.ArgumentParser(description="光迹科普 · 从选题到成片")
     ap.add_argument("action",choices=["new","check","review","preview","render","doctor","engines",
-        "pilot","revise","takes","covers","package","deliver","blindtest","publish","auto","templates"])
+        "pilot","revise","takes","covers","package","deliver","blindtest","publish","auto","templates"]
+        +(["edit"] if (ROOT/"scripts/desk.py").is_file() else []))
     ap.add_argument("project",nargs="?",type=Path)
     ap.add_argument("--seconds",type=float,default=30)
     ap.add_argument("--height",type=int,choices=[540,720,1080,1440,2160])
@@ -266,6 +267,8 @@ def main():
     ap.add_argument("--minimal",action="store_true",help="隐藏片头、字幕、栏目和章节，保留核心动作")
     ap.add_argument("--set",dest="updates",action="append",metavar="NAME=NUMBER")
     ap.add_argument("--save",action="store_true",help="revise 通过检查后备份并更新分镜")
+    ap.add_argument("--port",type=int,default=0)
+    ap.add_argument("--open",action="store_true",dest="browse")
     ap.add_argument("--output",type=Path,help="auto 的成片交付目录")
     ap.add_argument("--editable",action="store_true",help="随成片提供工程包，默认只保存在工作区")
     ap.add_argument("--from-project",type=Path,help="从已交付工程包建立独立改稿副本")
@@ -309,6 +312,9 @@ def main():
     if a.rough and action not in ("review","preview","pilot"):ap.error("--rough 仅用于预演")
     if a.seconds<=0 or not math.isfinite(a.seconds):ap.error("--seconds 应为有限正数")
     if action=="publish":return publish.run(a,directory)
+    if action=="edit":
+        import desk
+        return desk.run(directory,a.port,a.browse,a.art)
     if action=="blindtest":
         a.hook=a.hook or load(directory/"episode.json").get("hook",1)
         return blindtest.run(a,directory)
