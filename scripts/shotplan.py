@@ -11,6 +11,7 @@ import skia
 import casebook
 import ink
 import quality
+import retention
 import studio
 import takes
 import voice
@@ -161,9 +162,9 @@ def _readiness(relevant, caption):
     crowded = any(sum(map(len, f["labels"])) > 45 or f["small"] > 6 for f in relevant)
     ready = 0 if first is None else hold*max(.1, 1-first/60)
     moving = min(1, motion/.023)
-    legible = max((min(1, len(f["labels"])/3) for f in relevant), default=0)
-    score = (42*ready + 28*moving + 12*legible + 8*bool(numbers)
-             + 10*bool(overlap) - 14*crowded)
+    # No extra credit for unrelated labels, dates or a stray quantity on a receipt.
+    first_frame = first == 0 and len(visible)>1
+    score = 50*ready + 28*moving + 12*first_frame + 10*bool(overlap) - 14*crowded
     cautions = []
     if first is None or first > 15:
         cautions.append("请看首半秒是否已有主体")
@@ -176,10 +177,10 @@ def _readiness(relevant, caption):
     if not texts:
         cautions.append("未采到可读文字，请人工判断图形叙事")
     return dict(score=round(score, 1), first_visible_frame=first, visible_frames=visible, motion_peak=motion,
-                overlap=overlap, cautions=cautions)
+                overlap=overlap, crowded=crowded, cautions=cautions)
 
 
-def _opening(spec, views, track, hook):
+def _opening(spec, views, track, hook, visible=()):
     scene = spec["scenes"][0]
     clean = {**spec, "_silent_stage": True, "burn": False}
     w, h = studio.dimensions(spec, 216 if spec.get("aspect") == "9:16" else 180)
@@ -209,6 +210,8 @@ def _opening(spec, views, track, hook):
                             small=sum(px < 13 for px in labels.values())))
     caption = "".join(c["text"] for c in panels[0]["lines"])
     evidence = _readiness([r for r in records if r["scored"]], caption)
+    if visible:
+        evidence["comparison"]=retention.evidence(records,visible)
     return dict(hook=hook, view=scene["view"], frames=records, **evidence), images
 
 
@@ -297,6 +300,13 @@ def _preferred(candidates):
     eligible = [c for c in candidates if c["first_visible_frame"] is not None]
     if not eligible:
         return current["hook"]
+    # Reward sustained simultaneous evidence, never a flash. Use the ordinary
+    # comparison when the artist drew text as paths and it cannot be inspected.
+    clear=[c for c in eligible if c.get("comparison",{}).get("repeated_from") is not None
+           and c["comparison"]["repeated_from"]<=30 and not c.get("crowded",False)]
+    if clear and current not in clear:
+        return max(clear,key=lambda c:c["score"])["hook"]
+    if clear:eligible=clear
     best = max(eligible, key=lambda c: c["score"])
     # Do not flip near-ties or use a busy blank/flash as an opening.
     if current["first_visible_frame"] is not None and best["score"] < current["score"]+5:
@@ -304,7 +314,7 @@ def _preferred(candidates):
     return best["hook"]
 
 
-def plan(raw, root, checks, *, art=False, fresh=False):
+def plan(raw, root, checks, *, art=False, fresh=False, visible=()):
     """Return (editable copy, evidence). The caller decides whether to commit the copy."""
     root, checks = Path(root), Path(checks)
     checks.mkdir(parents=True, exist_ok=True)
@@ -331,7 +341,7 @@ def plan(raw, root, checks, *, art=False, fresh=False):
                     clocks[key] = voice.build(spec, root, Path(scratch), draft=True)
                 track = deepcopy(clocks[key])
                 track["panels"][0]["view"] = scene["view"]
-                evidence, images = _opening(spec, views, track, k)
+                evidence, images = _opening(spec, views, track, k,visible)
                 demo = (spec, views, track, images)
             except Exception as exc:
                 # Only a new, unpinned draft may fall back from an unusable
@@ -347,7 +357,7 @@ def plan(raw, root, checks, *, art=False, fresh=False):
     if selected != current:
         planned["hook"] = selected
         changes.append(dict(scene=1, line=None, field="hook", value=selected,
-                            reason="同一时刻比较首屏主体、可见文字和轮廓变化"))
+                              reason="优先让关键对照同时可见，再比较首帧、主体变化和文字密度"))
     spec, views, track, _ = demos[selected]
     w, h = studio.dimensions(spec, 216 if spec.get("aspect") == "9:16" else 180)
     for start in range(0, len(choices), 6):

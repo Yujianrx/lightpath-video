@@ -237,6 +237,22 @@ def _targets(track, start, seconds, limit, findings):
     return picks
 
 
+def _still_spans(changes,start,track):
+    """Find sustained low motion underneath changing captions, ignoring the outro."""
+    spans=[]
+    cues=[c for p in track["panels"] for c in p["lines"]]
+    fps=track["fps"]
+    if not cues:return spans
+    for lo,hi in _runs(np.asarray(changes,dtype=bool)):
+        if hi-lo < 5*SAMPLE_FPS:continue
+        a=start+max(0,lo-1)/SAMPLE_FPS
+        b=min(start+hi/SAMPLE_FPS,cues[-1]["end"]/fps)
+        words=[c["text"] for c in cues if c["start"]/fps<b and c["end"]/fps>a]
+        if b-a>=5 and words:
+            spans.append(dict(start=round(a,2),end=round(b,2),lines=words[:3]))
+    return spans
+
+
 def _picture(path, stream, track, report):
     start = float(stream.get("start_time", 0))
     total = float(stream.get("duration") or track["frames"] / track["fps"])
@@ -251,12 +267,22 @@ def _picture(path, stream, track, report):
     n = 0
     prev = None
     dark = still = 0
+    quiet=[]
+    anchor=None
     found = set()
     for data in _decode(path, args, w * h * 4):
         frame = np.frombuffer(data, np.uint8).reshape(h, w, 4)
         # Test for missing pictures, not for a dark theme or a normal fade.
         thumb = frame[::3, ::3, :3].astype(np.int16)
         black = thumb.max() <= 25
+        # Compare against a fixed anchor, so slow intentional motion accumulates.
+        # Ignore subtitles, progress bars and corner branding on both aspect ratios.
+        th,tw=thumb.shape[:2]
+        mid=thumb[th//6:4*th//5,tw//10:9*tw//10]
+        low=bool(mid.size and anchor is not None and not black and
+                 np.mean(np.max(np.abs(mid-anchor),axis=2)>21)<.012)
+        quiet.append(low)
+        if not low:anchor=mid if not black else None
         static = False
         if prev is not None and not black:
             diff = np.abs(thumb - prev)
@@ -284,6 +310,7 @@ def _picture(path, stream, track, report):
         if dark >= 3 or still >= 6 * SAMPLE_FPS:
             report["findings"][-1]["end"] = round(start + min(total, (n + 1) / SAMPLE_FPS), 3)
         n += 1
+    report["quiet_spans"]=_still_spans(quiet,start,track)
     report["video"] = dict(width=width, height=height, start=start, seconds=round(total, 4),
                            samples=n, sample_fps=SAMPLE_FPS)
     if not n:

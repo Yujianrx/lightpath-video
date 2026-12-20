@@ -11,6 +11,7 @@ import re
 import casebook
 import projects
 import focus
+import retention
 
 # Each route proposes a DIFFERENT explanation to try, never a canned narration.
 ROUTES={
@@ -53,7 +54,8 @@ def brief(text):
     # Timing suggestions are advisory. An observed 30 second wait can be data.
     seconds=float(m.group(1))*(60 if m.group(2)=="分钟" else 1) if m else None
     aspect="9:16" if re.search(r"竖[屏版]|9[：:]16",text) else "16:9" if re.search(r"横[屏版]|16[：:]9",text) else None
-    return dict(audience=focus.questions(keys[0]),angles=[dict(key=k,name=ROUTES[k][0],action=ROUTES[k][1],test=ROUTES[k][2]) for k in keys],
+    return dict(audience=focus.questions(keys[0]),attention=retention.suggest(retention.route(text,keys[0])),
+                angles=[dict(key=k,name=ROUTES[k][0],action=ROUTES[k][1],test=ROUTES[k][2]) for k in keys],
                 possible_seconds=seconds,possible_aspect=aspect,
                 spoken_characters=[round(seconds*3.6),round(seconds*4.7)] if seconds else None)
 
@@ -94,6 +96,12 @@ def _opening(item,topic,core):
     if re.search("欢迎|大家好|在当今|今天.{0,5}(?:介绍|聊聊|分享)|众所周知|本期视频|随着时代",text):
         score-=7;reasons.append("开场有套话")
     if n>23:score-=5;reasons.append("第一句较长")
+    reading=item.get("read",text) if isinstance(item,dict) else text
+    if isinstance(reading,str):
+        if re.search(r"别(?:急着)?划走|先点个关注|耐心看完|看到最后|最后有惊喜|看完你就知道|答案在最后|万万没想到",reading):
+            score-=9;reasons.append("开场要求观众等待，先给可见的结果或冲突")
+        elif re.match(r"^(?:嗯+|呃+|那个|首先呢|好的各位)[，、。… ]",reading):
+            score-=3;reasons.append("试读时去掉开头口头禅，保留角色有意义的停顿")
     if n<5:score-=2
     if _pairs(text)&core:score+=1;reasons.append("正文接得上")
     return dict(text=text,score=score,reasons=reasons)
@@ -226,7 +234,8 @@ def plan(raw,root,*,fresh=False):
     if limit is not None:
         if type(limit) not in (int,float) or not 0<limit<=86400:raise ValueError("seconds 必须为正且不超过一天")
         if abs(chars/4.2-limit)>max(3,limit*.24):notes.append("按字数估计，片长与目标有差距，请优先删重复信息。")
-    return draft,dict(angles=ideas["angles"],openings=scored,selected=chosen+1,
+    pull=retention.plan(guide,resolved,ideas["angles"][0]["key"])
+    return draft,dict(angles=ideas["angles"],retention=pull,openings=scored,selected=chosen+1,
         recommended=None if recommended is None else recommended+1,
         protected=bool(protected),focus=lens,audio_examples=examples,takeaway=guide.get("takeaway",""),
         beats=beats,characters=chars,seconds=limit,checks=probes,warnings=notes)

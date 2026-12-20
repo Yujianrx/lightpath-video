@@ -18,6 +18,8 @@
 2. 无参考资料时可用自洽、可复算的假设，写入 note 和 assumptions。需要真实数据时不能编造。含真实素材、人物或经营信息的工程默认本地保存。
 3. 只检查真实需要的环境。新机器可先运行 `python -B -X utf8 scripts/ready.py`，有工程时加路径。按报告定位 Python、Skia、FFmpeg、编码器或语音引擎的缺口。需要首次配置时参照 [本机准备](../references/production.md)，确认可用权限和授权后执行。已有定稿录音能复用时无需再装模型。
 
+按[开场剪法与后续兑现](retention.md)选择切入点。把必须同时看清的对照写进 story.json 的 `retention.visible`，把提问、回答和关键动作写进 `turns`。想听另一种台词顺序时，用 `try_order` 列出已有的台词 id。保留用户指定的正式顺序。
+
 ## 后台制作
 
 ```shell
@@ -28,7 +30,9 @@ python -B -X utf8 scripts/studio.py auto work/episode --output outputs
 
 auto 会预绘每个镜头及双封面，按句检查旁白。发现孤立尾音、严重底噪、削波或近乎静音时，仅给未选录的合成句再录一次。换版必须消除强风险，不能新增警告。用户录音、锁定句和已有试录不会自动替换。随后按实际配音排时间线、混音、加字幕和章节、编码并核对成片、封面及工程。若中途需要调整，保留工作目录，改好原稿重跑即可。每次成功交付都使用独立目录。
 
-先看 `checks/story-report.json` 的 evidence，确认首句在正文得到回应。结合 `checks/series-report.json`、`checks/openings.png`、`checks/beats.png` 和 [成片抽帧](screencheck.md)，检查风格、剪辑和解码后的画面。再检查 `checks/opening.png` 的四帧净画面、`checks/audio.json` 和 `checks/report.json`。首镜像素变化只供定位静帧，不能判定观众理解。实际落点可对照 render/beats 和字幕，语速提示要复听。片尾开启时核对 `render/shots/outro.png` 和成片最后三秒，确认[关注动画](identity.md#片尾关注动画)只出现一次。竖屏看 `portrait/render/`。台词或画面有问题时自行修改复验。用户需要手动编辑或跨设备时才加 --editable，默认工作区仍保留原稿和工程。
+查看本轮 `checks/retention.json` 中的关键对照、回答时间和低变化区间。仅当本轮报告含 `trial` 时，才将 `checks/trial.mp4` 视为本次有声试剪。复用旧目录时可能留有上次的文件。确定采用新顺序后，重新编排分镜和音效并导出正式版。
+
+再看 `checks/story-report.json` 的 evidence，确认首句在正文得到回应。结合 `checks/series-report.json`、`checks/openings.png`、`checks/beats.png` 和 [成片抽帧](screencheck.md)，检查风格、剪辑和解码后的画面。再检查 `checks/opening.png` 的四帧净画面、`checks/audio.json` 和 `checks/report.json`。首镜像素变化只供定位静帧，不能判定观众理解。实际落点可对照 render/beats 和字幕，语速提示要复听。片尾开启时核对 `render/shots/outro.png` 和成片最后三秒，确认[关注动画](identity.md#片尾关注动画)只出现一次。竖屏看 `portrait/render/`。台词或画面有问题时自行修改复验。用户需要手动编辑或跨设备时才加 --editable，默认工作区仍保留原稿和工程。
 
 ## 两个可直接运行的回归样例
 

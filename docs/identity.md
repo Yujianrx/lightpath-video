@@ -59,6 +59,12 @@ python scripts/studio.py review work/shop
 
 只给单张图时保留呼吸和点头。提供表情图才会切换对应姿势。指定 `speaker` 后，角色只在同名说话人的台词中张嘴。口型按混音前的人声强弱估算，无法区分具体音素。普通图表将角色放在角落，`training` 镜头为角色预留独立空间。需要有立体骨架的出镜角色时改用 [character](characters.md)，并关闭 `identity.actor`。
 
+## 先听到人，再听到音乐
+
+在 identity.music 里填 `"start":"after_first_line"` 会按实际首句结束帧淡入音乐。也可填 0 到 60 之间的绝对秒数，按 30 fps 对齐。省略则从第 0 帧开始。示例见[开头剪法](retention.md)。
+
+在 identity 加 `"open_sound":{"file":"cup.wav","gain":0.12}` 可让一段已有录音从首帧起播放一次，最多使用前三秒，淡出并避让对白。也可以选内置 tap、ping、up 或 down，写作 `"open_sound":"tap"`。gain 控制峰值上限，范围 0 至 0.3。默认 0.12。用 false 关闭。启用后默认跳过第一章提示音，显式 chime=true 仍保留。音乐和开场声的实际入点记录在 mix.json。
+
 ## 让动作和音效跟着一句话走
 
 ```json

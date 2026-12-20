@@ -19,6 +19,7 @@ import projects
 import story
 import focus
 import hookcheck
+import retention
 import series
 import shotplan
 import screencheck
@@ -184,7 +185,8 @@ def prepare_cut(root,checks,args):
     raw,writing=story.plan(raw,root,fresh=fresh)
     casebook.save(checks/"story-report.json",writing)
     casebook.save(checks/"series-report.json",styling)
-    raw,directing=shotplan.plan(raw,root,checks,art=args.art,fresh=fresh)
+    raw,directing=shotplan.plan(raw,root,checks,art=args.art,fresh=fresh,
+                               visible=writing["retention"]["visible"])
     studio.compile_spec(raw,root,args.art)
     if raw!=old:studio.commit(root,old,raw)
     casebook.save(checks/"planned.json",dict(digest=casebook.digest(raw),fresh=fresh))
@@ -255,11 +257,28 @@ def run(args):
         sync["warnings"].append("开场没有可核对的动作词，请结合前三秒实片检查旁白与动画。")
     report["hook_sync"]=sync
     casebook.save(checks/"hook-sync.json",sync)
+    groups=writing["retention"]["visible"]
+    comparison=None
+    if groups:
+        real,_=shotplan._opening(spec,views,track,directing["selected"],groups)
+        comparison=real["comparison"]
+        comparison["content_start"]=track["panels"][0]["start"]
+    attention=retention.inspect(writing,track,audit,sync.get("opening",{}),comparison)
+    order=writing["retention"].get("try_order")
+    if order and not audit["errors"]:
+        import trialcut
+        try:
+            attention["trial"]=trialcut.make(render,track,spec,order,checks)
+            print("备选开场",checks/"trial.mp4")
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            attention["warnings"].append("本次未生成备选开场，保留正式版。"+str(exc)[:180])
+    report["retention"]=attention
+    casebook.save(checks/"retention.json",attention)
     if writing["seconds"] and abs(report["seconds"]-writing["seconds"])>max(2,writing["seconds"]*.12):
         writing["warnings"].append("实测片长与目标有差距，请核实节奏和取舍。")
     casebook.save(checks/"story-report.json",writing)
     report["review_notes"]=list(dict.fromkeys([*writing["warnings"],*styling["reminders"],
-        *report["opening"]["review"],*audit["warnings"],*sync["warnings"],
+        *report["opening"]["review"],*audit["warnings"],*sync["warnings"],*attention["warnings"],
         *(f"第 {x['scene']} 镜第 {x['line']} 句需复听，"+x.get("production_note",x["reason"])
           for x in review["unresolved"])]))
     if report["review_notes"]: print("需复核", " / ".join(report["review_notes"][:6]))

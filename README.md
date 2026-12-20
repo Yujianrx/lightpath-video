@@ -1,18 +1,10 @@
 English | [简体中文](README.zh-CN.md)
 
-# Lightpath Director 1.1 · 光迹导演台
-
-**[Download the Windows x64 installer · 68.8 MiB](https://github.com/Yujianrx/lightpath-video/raw/refs/heads/director-windows/downloads/LightpathDirector-Setup.exe)** · [Verify the download](docs/windows.md) · [Build from source](windows/README.md) · [Codex skill on main](https://github.com/Yujianrx/lightpath-video/tree/main)
-
-Open a finished Lightpath video, select a shot, and send the saved changes back to its Codex conversation. No prompt to copy. The Chinese-language desktop app is optional. If you just want to make videos in Codex, [install the standalone skill](https://github.com/Yujianrx/lightpath-video/tree/main#try-it-in-codex).
-
-[![Lightpath Director with the original animation, shot list and editable dialogue](docs/director-windows.png)](docs/windows.md)
-
-## Make a video with Lightpath Video
+# Lightpath Video · 光迹科普
 
 **Describe a video in one sentence. Codex writes the script, animates the explanation and delivers a narrated video in Chinese.** Revise it in the same conversation, or open a shot in the optional Windows editor and send your changes back to Codex.
 
-[Install the Codex skill](#try-it-in-codex) · [Watch the demo](docs/dialogue.mp4?raw=true) · [Explore the Windows editor](#edit-a-shot-in-lightpath-director)
+[Install the Codex skill](#try-it-in-codex) · [Watch the demo](docs/dialogue.mp4?raw=true) · [Compare two openings](#which-line-should-come-first) · [Explore the Windows editor](#edit-a-shot-in-lightpath-director)
 
 > 用光迹科普做条动画，讲讲咖啡降价。
 
@@ -45,7 +37,17 @@ The shop starts at 100 cups. Each cup sells for ¥20 and costs ¥10 in variable 
 
 At 25 extra cups the shop recovers its original contribution margin. This says nothing about whether the shop covers its fixed costs. In a [data-linked project](docs/data.md), the figures, narration and chart update together. The engine flags conclusions whose declared conditions no longer hold. Review any hard-coded claims or custom drawings separately.
 
+## Which line should come first?
+
+> Make a Chinese café skit. A regular pays ¥18. A friend who hasn’t visited in two months pays ¥9. Try two openings and keep the original cut.
+
+One version starts with “How much was yours?” The other opens on both receipts. “Nine.” “I come every day and I paid eighteen!” The half-price coupon explains the difference. When the regular jokes about disappearing for two months, the viewer has a new question. How can the manager give her a reason to return?
+
+Codex draws on [12 ways to open a video](docs/retention.md). With suitable per-line recordings, it can reorder two to eight lines into a separate preview of up to 15 seconds. The review flags long stretches of little visual change and uses storyboard cues to check when both prices appear together and when the answer arrives. An [offline viewer test](docs/blindtest.md) separates comprehension from willingness to keep watching. Actual retention requires platform data.
+
 ## Edit a shot in Lightpath Director
+
+[![Lightpath Director with the original animation, shot list and editable dialogue](docs/director-windows.png)](docs/windows.md)
 
 Want to hear the same two voices with the revised numbers? Open the video in **光迹导演台 1.1** and change the extra sales from 20 to 25 in the data panel. The editor can send the saved storyboard and the changes since the original cut straight to Codex. Leave the instructions blank or add a detail such as “Keep the two voices and retake just that line.”
 

@@ -1,18 +1,10 @@
 [English](README.md) | 简体中文
 
-# 光迹导演台 1.1 · Windows
-
-**[下载 Windows x64 安装包 · 68.8 MiB](https://github.com/Yujianrx/lightpath-video/raw/refs/heads/director-windows/downloads/LightpathDirector-Setup.exe)** · [安装与校验](docs/windows.md) · [从源码构建](windows/README.md) · [返回光迹科普主项目](https://github.com/Yujianrx/lightpath-video/blob/main/README.zh-CN.md)
-
-打开已经做好的视频，选中镜头，改台词或数据，直接交给原来的 Codex 对话继续制作。只想一句话生成视频，可以直接[安装主分支的光迹科普技能](https://github.com/Yujianrx/lightpath-video/blob/main/README.zh-CN.md#第一次使用)。
-
-[![光迹导演台打开咖啡降价案例，左栏选择镜头，右栏修改台词，右上角交给 Codex](docs/director-windows.png)](docs/windows.md)
-
-## 用光迹科普制作第一条视频
+# 光迹科普 · Lightpath Video
 
 **只说一句话，AI 就能帮你做出整条动画。** 在 Codex 里描述选题，光迹科普会写脚本、画分镜、配音、剪辑，交付带字幕的中文视频。想改片，接着在原对话里说就行。想亲手调某个镜头，也可以用 Windows 版光迹导演台。
 
-[安装光迹科普技能](#第一次使用) · [看双女声成片](docs/dialogue.mp4?raw=true) · [了解光迹导演台](#在光迹导演台里改一个镜头)
+[安装光迹科普技能](#第一次使用) · [看双女声成片](docs/dialogue.mp4?raw=true) · [试剪开场](#同一段对白先让观众听到哪一句) · [了解光迹导演台](#在光迹导演台里改一个镜头)
 
 > 用光迹科普做条动画，讲讲咖啡降价。
 
@@ -45,7 +37,17 @@
 
 这里追平的是降价前的边际贡献。门店整体能否盈利，还要看固定成本。[数据联动](docs/data.md)让图形、数字、字幕和旁白共用一份计算。改数后，系统会指出哪些已声明的结论失效。写死在插画或文案里的内容仍需复核。
 
+## 同一段对白，先让观众听到哪一句？
+
+> 用光迹科普做个咖啡店短剧。天天来的顾客花了 18 元，两个月没来的朋友只花了 9 元。试试两种开头，保留原片。
+
+一种从「你这杯多少钱？」开始。另一种直接接上两句「九块。」「我天天来，十八！」两张小票同时出现在画面里。等观众看出价差，再亮出五折券。小林说「那我也消失两个月试试」，问题就从“谁买得便宜”变成了“店长怎么才能留住常客”。
+
+光迹科普会按题材参考 [12 种开场剪法](docs/retention.md)。工程里有合适的逐句录音时，可以把 2 到 8 句重排成最长 15 秒的有声试剪，保留正式成片。审片时检查关键对照能否同屏看清、答案在哪一秒出现，以及哪些地方说了很久却没演出变化。用[离线盲测](docs/blindtest.md)分别问观众看懂了什么、还想不想看。真实留存率要看发布后的平台数据。
+
 ## 在光迹导演台里改一个镜头
+
+[![光迹导演台打开咖啡降价案例，左栏选择镜头，右栏修改台词，右上角交给 Codex](docs/director-windows.png)](docs/windows.md)
 
 想看多卖 25 杯的版本？在**光迹导演台 1.1** 里打开成片，把案例数据里的 20 改成 25。导演台会保存分镜，把相对原片的改动交给 Codex。修改要求可以留空，也可以补一句「保留两位女生的声音，只重录改过的那句话」。
 
@@ -53,7 +55,7 @@
 2. 改好后点「让 Codex 修改 → 保存并交给 Codex」，不用复制提示词。同一工作区有多个对话时，选一次原对话，导演台会记住。只想回看讨论，点「打开对话」即可。
 3. 等 Codex 在副本里制作新版，期间保留导演台窗口。自绘镜头预览显示原片，改动要等重新渲染后才能看到。请保留工程，单独一份 MP4 无法还原分镜。
 
-**[下载光迹导演台 1.1.0 · Windows x64](https://github.com/Yujianrx/lightpath-video/raw/refs/heads/director-windows/downloads/LightpathDirector-Setup.exe)** · [安装说明与校验值](https://github.com/Yujianrx/lightpath-video/blob/director-windows/docs/windows.md) · [独立分支与源码](https://github.com/Yujianrx/lightpath-video/tree/director-windows)
+**[下载光迹导演台 1.1.0 · Windows x64](https://github.com/Yujianrx/lightpath-video/raw/refs/heads/director-windows/downloads/LightpathDirector-Setup.exe)** · [安装说明与校验值](https://github.com/Yujianrx/lightpath-video/blob/director-windows/docs/windows.md) · [独立分支与源码](https://github.com/Yujianrx/lightpath-video/tree/director-windows) · [从源码构建](windows/README.md)
 
 支持 Windows 10 和 11，需要 WebView2。安装包未签名。本地编辑可离线使用，提交制作任务会使用本机登录的 Codex 账号。直接跳转需要安装 Codex 桌面版并在 Windows 注册链接。
 

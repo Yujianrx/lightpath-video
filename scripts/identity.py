@@ -76,7 +76,7 @@ def resolve(spec, directory, override=None):
         source = {}
     if isinstance(source, str):
         source = {"profile": source}
-    keys = ROOT_KEYS | {"logo", "actor", "music", "sfx_gain"}
+    keys = ROOT_KEYS | {"logo", "actor", "music", "sfx_gain", "open_sound"}
     _object(source, keys | {"profile"}, "identity")
     cfg = dict(source)
     name = cfg.pop("profile", None)
@@ -149,7 +149,7 @@ def resolve(spec, directory, override=None):
     if music is not False:
         if isinstance(music, str):
             music = {"style": music} if music in STYLES else {"file": music}
-        _object(music, {"style", "file", "gain", "duck"}, "music")
+        _object(music, {"style", "file", "gain", "duck", "start"}, "music")
         if ("file" in music) == ("style" in music):
             raise ValueError("music 需要指定 style 或 file 二选一")
         music = {"gain": .046, "duck": .32, **music}
@@ -159,7 +159,23 @@ def resolve(spec, directory, override=None):
             raise ValueError("原声配乐 style 可选 warm 或 bright")
         _number(music["gain"], 0, .3, "music.gain")
         _number(music["duck"], 0, 1, "music.duck")
+        if music.get("start") != "after_first_line":
+            _number(music.get("start", 0), 0, 60, "music.start")
         cfg["music"] = music
+    sound = cfg.get("open_sound", False)
+    if sound is not False:
+        if isinstance(sound, str):
+            sound = {"tone": sound} if sound in TONES else {"file": sound}
+        _object(sound, {"tone", "file", "gain"}, "open_sound")
+        if ("file" in sound) == ("tone" in sound):
+            raise ValueError("open_sound 需要指定 tone 或 file 二选一")
+        sound = {"gain": .12, **sound}
+        _number(sound["gain"], 0, .3, "open_sound.gain")
+        if "file" in sound:
+            sound["file"] = str(local(sound["file"], AUDIO))
+        elif not isinstance(sound["tone"], str) or sound["tone"] not in TONES:
+            raise ValueError("open_sound.tone 可选 ping、up、down 或 tap")
+        cfg["open_sound"] = sound if sound["gain"] else False
     _number(cfg.get("sfx_gain", .055), 0, .3, "sfx_gain")
     for scene in spec.get("scenes", []):
         if scene.get("view") == "host":
@@ -390,11 +406,41 @@ def _duck(track, amount):
     return gains
 
 
+def _opening(sound, track):
+    """A single foreground cue, never looped, trimmed only in the mix."""
+    count = min(track["frames"]*STEP, HZ*3)
+    if "file" in sound:
+        try:
+            buf = subprocess.check_output(["ffmpeg", "-v", "error", "-nostdin",
+                "-protocol_whitelist", "file,pipe", "-i", sound["file"], "-vn", "-ac", "1",
+                "-ar", str(HZ), "-t", str(count/HZ), "-f", "f32le", "-"], timeout=30)
+        except subprocess.SubprocessError as exc:
+            raise ValueError("开场原声无法解码，请检查音频文件") from exc
+        cue = np.frombuffer(buf, "<f4")[:count].copy()
+    else:
+        cue = np.zeros(min(count, round(.63*HZ)), np.float32)
+        for i, key in enumerate(TONES[sound["tone"]]):
+            _note(cue, i*.105, key, 1, 8.4, .51)
+    if not len(cue) or not np.isfinite(cue).all() or np.max(np.abs(cue)) < 1e-6:
+        raise ValueError("开场原声为空或开头静音，请选取有效的前三秒")
+    # Cap peaks without lifting a quiet source or normalising a single transient.
+    cue *= min(1, sound["gain"]/float(np.max(np.abs(cue))))
+    attack, release = min(len(cue)//2, 88), min(len(cue)//2, round(.055*HZ))
+    if attack:
+        cue[:attack] *= np.linspace(0, 1, attack, dtype=np.float32)
+    if release:
+        cue[-release:] *= np.linspace(1, 0, release, dtype=np.float32)
+    curve = _duck(track, .12)
+    cue *= np.interp(np.arange(len(cue))/STEP, np.arange(len(curve)), curve)
+    return cue
+
+
 def mix(out, track, spec, audition=False):
     """Read a freshly built voice track. Animation uses speech before music."""
     out = Path(out)
     cfg = spec.get("_identity", {})
     music = cfg.get("music")
+    sound = cfg.get("open_sound")
     gain = cfg.get("sfx_gain", .055)
     events = []
     if track.get("follow") and not track.get("brand") and music and music["gain"] and gain:
@@ -404,7 +450,7 @@ def mix(out, track, spec, audition=False):
             fx = _tone(line, scene)
             if fx and gain:
                 events.append({"frame": cue.get("hit", cue["start"]), "tone": fx})
-    if not music and not events and not cfg.get("actor") and not spec.get("_character"):
+    if not music and not sound and not events and not cfg.get("actor") and not spec.get("_character"):
         return
     path = out/"voice.wav"
     with wave.open(str(path), "rb") as f:
@@ -416,15 +462,30 @@ def mix(out, track, spec, audition=False):
         level = np.clip((rms-.009)*8.5, 0, 1)**.77
         cfg["_mouth"] = np.convolve(np.pad(level, 1), [.18, .6, .22], "valid").tolist()
     draft = all(cue["source"] == "rough" for p in track["panels"] for cue in p["lines"])
-    if audition or draft or (not music and not events):
+    if audition or draft or (not music and not sound and not events):
         return
+    report = {"music": (music.get("style") or Path(music["file"]).name) if music else None, "events": events}
+    if sound:
+        cue = _opening(sound, track)
+        samples[:len(cue)] += cue
+        source = {"tone": sound["tone"]} if "tone" in sound else {"file": Path(sound["file"]).name}
+        report["open_sound"] = dict(source, frame=0, samples=len(cue), gain=sound["gain"])
     if music:
-        song = _score(len(samples), music)
+        start = music.get("start", 0)
+        frame = (track["panels"][0]["lines"][0]["end"] if start == "after_first_line"
+                 else round(start*voice.FPS))
+        if "start" in music:
+            report["music_start_frame"] = frame if frame < track["frames"] else None
+    if music and frame < track["frames"]:
+        song = _score(len(samples)-frame*STEP, music)
         rms = float(np.sqrt(np.mean(song*song)))
-        if rms < 1e-6:
+        if not math.isfinite(rms) or rms < 1e-6:
             raise ValueError("配乐为空或全程静音")
-        song *= music["gain"]/rms
-        frames = _duck(track, music["duck"])
+        scale = music["gain"]/rms
+        if sound or frame:
+            scale = min(scale, .24/float(np.max(np.abs(song))))
+        song *= scale
+        frames = _duck(track, music["duck"])[frame:]
         ramp = np.linspace(0, 1, STEP, endpoint=False, dtype=np.float32)
         # Interpolate in blocks to avoid per-sample float64 time arrays.
         for i in range(0, len(frames), 500):
@@ -434,7 +495,7 @@ def mix(out, track, spec, audition=False):
         fade = np.linspace(0, 1, min(len(song)//2, HZ), dtype=np.float32)
         song[:len(fade)] *= fade
         song[-len(fade):] *= fade[::-1]
-        samples += song
+        samples[frame*STEP:] += song
     for event in events:
         for i, key in enumerate(TONES[event["tone"]]):
             _note(samples, event["frame"]/30+i*.105, key, gain, 8.4, .51)
@@ -442,5 +503,4 @@ def mix(out, track, spec, audition=False):
     shutil.copyfile(path, out/"dry.wav")
     voice.save_wave(out/"mix.partial.wav", samples)
     (out/"mix.partial.wav").replace(path)
-    report = {"music": (music.get("style") or Path(music["file"]).name) if music else None, "events": events}
     (out/"mix.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf8")

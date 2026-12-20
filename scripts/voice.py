@@ -452,7 +452,8 @@ def build(spec,base,out,draft=False,*,asr=False,transcript=None):
     if not draft and spec.get("chime",True):
         # A short, original two-note transition. No music samples.
         for n,c in enumerate(chapters):
-            if brand and n==0:continue
+            if n==0 and (brand or ("chime" not in spec and spec.get("_identity",{}).get("open_sound"))):
+                continue
             for j,f in enumerate((392,587.33)):
                 k=c["start"]*STRIDE+j*3650
                 t=np.arange(min(len(mix)-k,int(.54*HZ)))/HZ
