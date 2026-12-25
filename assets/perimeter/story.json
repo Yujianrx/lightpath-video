@@ -1,0 +1,137 @@
+{
+  "brief": "周长固定的长方形，菜地面积还能改变吗？",
+  "opening": 1,
+  "openings": [
+    "同样长的绳，围出的菜地一样大吗？"
+  ],
+  "focus": {
+    "audience": "刚接触面积的学生",
+    "question": "周长一定能决定面积吗？",
+    "payoff": "同周长的长方形可以有不同面积。",
+    "signals": [
+      [
+        "绳"
+      ]
+    ],
+    "approved": [
+      1,
+      2
+    ],
+    "proof": [
+      "proof",
+      "size",
+      "square",
+      "test"
+    ],
+    "first_by": 5
+  },
+  "takeaway": "周长规定边界长度，面积还要看形状。",
+  "retention": {
+    "turns": [
+      {
+        "ask": "hook",
+        "answer": "proof",
+        "by": 5
+      },
+      {
+        "ask": "ask",
+        "answer": "test"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "set": {
+        "side": 1
+      },
+      "expect": "width+side==10 and area==25-(side-5)**2"
+    },
+    {
+      "set": {
+        "side": 2
+      },
+      "expect": "width+side==10 and area==25-(side-5)**2"
+    },
+    {
+      "set": {
+        "side": 3
+      },
+      "expect": "width+side==10 and area==25-(side-5)**2"
+    },
+    {
+      "set": {
+        "side": 4
+      },
+      "expect": "width+side==10 and area==25-(side-5)**2"
+    },
+    {
+      "set": {
+        "side": 5
+      },
+      "expect": "width+side==10 and area==25-(side-5)**2"
+    },
+    {
+      "set": {
+        "side": 6
+      },
+      "expect": "width+side==10 and area==25-(side-5)**2"
+    },
+    {
+      "set": {
+        "side": 7
+      },
+      "expect": "width+side==10 and area==25-(side-5)**2"
+    },
+    {
+      "set": {
+        "side": 8
+      },
+      "expect": "width+side==10 and area==25-(side-5)**2"
+    },
+    {
+      "set": {
+        "side": 9
+      },
+      "expect": "width+side==10 and area==25-(side-5)**2"
+    }
+  ],
+  "editorial": {
+    "domain": "math",
+    "goal": "explain",
+    "anchor": "一根绳，光点沿周界走一圈。方格只用来量面积。",
+    "rights": "原创几何演示、合成讲解。",
+    "transfer": {
+      "question": "一边改为3米，另一边和面积分别是多少？",
+      "answer": "另一边7米，面积21平方米。"
+    },
+    "evidence": [
+      {
+        "line": "proof",
+        "kind": "示意",
+        "basis": "初始镜头把2乘8的长方形变为5乘5的正方形。",
+        "claim": "同一根二十米的绳子，围出的面积变了。"
+      },
+      {
+        "line": "size",
+        "kind": "计算",
+        "basis": "用边长乘积数正方形格子。",
+        "claim": "数一数，正好 {{area}} 平方米。",
+        "expect": "area==side*width and 2*(side+width)==20"
+      },
+      {
+        "line": "square",
+        "kind": "计算",
+        "basis": "长方形相邻两边之和为10，乘积为25减去任一边与5的差的平方。",
+        "claim": "还是二十米绳子，围出二十五平方米。",
+        "expect": "5*5==25 and 2*(5+5)==20"
+      },
+      {
+        "line": "test",
+        "kind": "计算",
+        "basis": "改变形状但保持相邻边之和。",
+        "claim": "六乘四，二十四。少了一平方米。",
+        "expect": "6*4==24 and 25-6*4==1"
+      }
+    ]
+  }
+}

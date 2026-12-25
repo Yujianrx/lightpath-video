@@ -4,11 +4,35 @@
 
 | 命令行选项 | 适用方式 | 需要准备 |
 | --- | --- | --- |
-| `--engine voxcpm2` | 普通话讲解、参考音或文字设计音色 | [原有安装脚本](../references/production.md) |
+| `--engine voxcpm2` | 普通话、英语或双语分角色配音，支持参考音和文字设计音色 | [原有安装脚本](../references/production.md) |
 | `--engine indextts25` | 固定音色，逐句调整情绪强度 | IndexTTS 2.5 独立环境、权重、参考音 |
 | `--engine qwen3` | 使用官方内置音色和自然语言语气指令 | Qwen3-TTS 1.7B CustomVoice 独立环境与权重 |
 
 [预设文件](../presets/voices.json)包含模型名称和默认参数。仓库不包含模型权重。两个新增引擎及可选转写适配器均未做真实推理测试，硬件要求、运行时版本、模型许可和实际听感需按各自上游说明确认。缺少配置会明确报错，不会静默换用其他引擎。
+
+## 同一段内容，听两种语言
+
+[普通话](showcase/lightning-zh.mp3?raw=true) · [英语](showcase/lightning-en.mp3?raw=true) · [双语成片](showcase/bilingual.mp4?raw=true) · [分镜与声线](../assets/bilingual/episode.json)
+
+在已安装 VoxCPM2 的光迹环境中执行以下命令。两个角色各用独立的 `voice_style` 和合成参数。语种跟随口播稿，`zh` 和 `en` 是本例中的角色名。无需修改全局默认声音。
+
+```shell
+python -B scripts/studio.py new work/lightning --sample bilingual
+python -B scripts/studio.py check work/lightning
+python -B scripts/studio.py render work/lightning --height 720
+```
+
+想让观众读中文、听英语时，在示例的英语角色下使用这一句。
+
+```json
+{
+  "speaker": "en",
+  "text": "为什么先看到闪电，才听到雷声？",
+  "read": "Why do we see lightning before we hear thunder?"
+}
+```
+
+只用英语时，把示例中 `speakers.en` 的 `voice_style` 和 `voice_seed` 移到工程顶层，去掉逐句的 `speaker`。使用普通话时可以沿用已有设置。换语种前检查工程是否显式绑定了 `voice_ref`，保留用户锁定的录音和角色。文字设计音色时移除无关的参考音。更换字幕后先检查竖屏断行，再按实际生成的声音核定时长。可选引擎与自动转写的语言覆盖需单独验证。
 
 ## 先看分镜和配置
 

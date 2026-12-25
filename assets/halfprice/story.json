@@ -1,0 +1,106 @@
+{
+  "brief": "竖屏餐饮科普，第二杯半价能让店里多留钱吗",
+  "opening": 1,
+  "focus": {
+    "audience": "制定促销的店长",
+    "question": "半价的第二杯是额外卖出去的吗？",
+    "payoff": "先看不优惠时顾客会买几杯，再算差额",
+    "signals": [
+      [
+        "半价",
+        "第二杯"
+      ]
+    ],
+    "approved": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "steps": [
+      "compare"
+    ],
+    "proof": [
+      "cost",
+      "plus",
+      "minus",
+      "threshold"
+    ],
+    "first_by": 6
+  },
+  "openings": [
+    "第二杯半价？那再来一杯！",
+    "本来就买两杯，半价省了多少？",
+    "半价那杯，真是多卖的吗？",
+    "第二杯半价，要几单加购才够？"
+  ],
+  "checks": [
+    {
+      "label": "本单临界点",
+      "expect": "needed * gain >= loss and (needed-1)*gain < loss"
+    },
+    {
+      "label": "变动成本换成八元",
+      "set": {
+        "price": 20,
+        "cost": 8
+      },
+      "expect": "gain==2 and needed==5"
+    }
+  ],
+  "retention": {
+    "turns": [
+      {
+        "ask": "hook",
+        "answer": "compare",
+        "by": 4
+      },
+      {
+        "ask": "ask",
+        "answer": "threshold",
+        "beat": "answer"
+      }
+    ]
+  },
+  "takeaway": "数清有多少第二杯是优惠带来的，再算促销。",
+  "editorial": {
+    "domain": "restaurant",
+    "goal": "short",
+    "rights": "原创分镜与假设案例，使用本地合成旁白。",
+    "anchor": "第二杯从价签走向同一张小票，以同样的实收对照两种原始购买意愿。",
+    "transfer": {
+      "question": "若原价20元，变动成本改成8元，要几单真加购？",
+      "answer": "每单多留2元，5单补回一单让利的10元。"
+    },
+    "evidence": [
+      {
+        "line": "cost",
+        "claim": "加购多收 {{half}} 元，假设每杯变动成本 {{cost}} 元。",
+        "kind": "假设",
+        "basis": "教学算例。单杯原价和变动成本固定，忽略其他影响。"
+      },
+      {
+        "line": "plus",
+        "kind": "计算",
+        "claim": "原本只买一杯，店里就多留 {{gain}} 元。",
+        "basis": "相对原本只买一杯的订单，扣掉第二杯的变动成本。",
+        "expect": "gain == price/2-cost"
+      },
+      {
+        "line": "minus",
+        "kind": "计算",
+        "claim": "成本没变，却少收了 {{loss}} 元。",
+        "basis": "相对原本就买两杯的订单，杯数和成本不变。",
+        "expect": "loss == 2*price-paid"
+      },
+      {
+        "line": "threshold",
+        "kind": "计算",
+        "claim": "至少 {{needed}} 单，合计多留 {{total}} 元。",
+        "basis": "取能补回一个原双杯订单让利的最小整数单数。",
+        "expect": "total == needed * gain and total >= loss and total-gain < loss"
+      }
+    ]
+  }
+}

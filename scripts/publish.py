@@ -2,13 +2,11 @@
 import contextlib
 from datetime import datetime, timezone
 import hashlib
-import http.client
 import json
 import os
 from pathlib import Path
 import re
 import shutil
-import ssl
 import tempfile
 import time
 from urllib.parse import urlsplit
@@ -262,6 +260,8 @@ def _local(job,stage):
 
 
 def _post(job,stage):
+    import http.client
+    import ssl
     target=job["target"]
     url,digest=_url(target["endpoint_env"])
     if digest!=target["fingerprint"]:raise ValueError("接收地址已改变")
@@ -296,6 +296,8 @@ def _post(job,stage):
 
 
 def _send(queue,job):
+    import http.client
+    import ssl
     job.update(state="sending",attempts=job["attempts"]+1,detail="")
     _save(queue,job)
     transient=False

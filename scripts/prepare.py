@@ -1,6 +1,6 @@
 """Provision a private Lightpath environment with a verified VoxCPM2 CPU model."""
 from pathlib import Path
-import argparse, hashlib, os, shutil, subprocess, sys, tempfile, urllib.request, venv, zipfile
+import argparse, hashlib, os, shutil, subprocess, sys, tempfile, zipfile
 
 ENV = Path(os.environ.get("LIGHTPATH_HOME", Path(os.environ.get("CODEX_HOME", Path.home()/".codex"))/"runtimes"/"lightpath-video")).resolve()
 PYTHON = ENV / ("Scripts/python.exe" if os.name=="nt" else "bin/python")
@@ -21,6 +21,7 @@ def fetch(path, url, local, expected):
     if local:
         shutil.copyfile(local,path)
     else:
+        import urllib.request
         print("Downloading",url,flush=True)
         with urllib.request.urlopen(url,timeout=240) as src,path.open("wb") as dst:
             shutil.copyfileobj(src,dst,1024*1024)
@@ -62,7 +63,9 @@ if __name__=="__main__":
     ap.add_argument("--no-speech",action="store_true")
     ap.add_argument("--model-only",action="store_true")
     a=ap.parse_args()
-    if not PYTHON.exists(): venv.create(ENV,with_pip=True)
+    if not PYTHON.exists():
+        import venv
+        venv.create(ENV,with_pip=True)
     if not a.model_only:
         subprocess.run([str(PYTHON),"-m","pip","install","--only-binary=:all:","numpy>=1.26,<3","skia-python==144.1"],check=True)
     if not a.no_speech: setup_model(a.archive,a.weights)

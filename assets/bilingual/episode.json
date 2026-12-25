@@ -1,0 +1,45 @@
+{
+  "title": "闪电与雷声 · Lightning and Thunder",
+  "chime": false,
+  "follow": false,
+  "speed": 1.0,
+  "speakers": {
+    "zh": {
+      "voice_seed": 1999,
+      "voice_style": "年轻女性，普通话，声音温暖明亮，像好奇的朋友在讲有趣的科学故事，语气轻松自然，咬字清晰"
+    },
+    "en": {
+      "voice_seed": 1999,
+      "voice_style": "A warm, clear female science narrator speaking natural American English with a curious, friendly tone"
+    }
+  },
+  "scenes": [
+    {
+      "chapter": "普通话",
+      "view": "focus",
+      "headline": "闪电与雷声",
+      "lead": 0.15,
+      "tail": 0.25,
+      "lines": [
+        {
+          "speaker": "zh",
+          "text": "为什么我们先看到闪电，才听到雷声？因为光比声音传播得快得多。"
+        }
+      ]
+    },
+    {
+      "chapter": "English",
+      "view": "focus",
+      "headline": "Lightning and Thunder",
+      "lead": 0.15,
+      "tail": 0.25,
+      "lines": [
+        {
+          "speaker": "en",
+          "text": "Why lightning first? Light travels faster than sound.",
+          "read": "Why do we see lightning before we hear thunder? Light travels much faster than sound."
+        }
+      ]
+    }
+  ]
+}

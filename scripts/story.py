@@ -235,13 +235,32 @@ def plan(raw,root,*,fresh=False):
         if type(limit) not in (int,float) or not 0<limit<=86400:raise ValueError("seconds 必须为正且不超过一天")
         if abs(chars/4.2-limit)>max(3,limit*.24):notes.append("按字数估计，片长与目标有差距，请优先删重复信息。")
     pull=retention.plan(guide,resolved,ideas["angles"][0]["key"])
-    return draft,dict(angles=ideas["angles"],retention=pull,openings=scored,selected=chosen+1,
+    report=dict(angles=ideas["angles"],retention=pull,openings=scored,selected=chosen+1,
         recommended=None if recommended is None else recommended+1,
         protected=bool(protected),focus=lens,audio_examples=examples,takeaway=guide.get("takeaway",""),
         beats=beats,characters=chars,seconds=limit,checks=probes,warnings=notes)
+    if "editorial" in guide:
+        import editorial
+        report["editorial"]=editorial.audit(guide,resolved,report)
+    return draft,report
 
 if __name__=="__main__":
     ap=argparse.ArgumentParser(description="为当前 Codex 对话准备不同讲法和画面验证问题。")
-    ap.add_argument("topic")
+    import editorial
+    ap.add_argument("topic",nargs="?")
+    ap.add_argument("--domain",default="auto",choices=["auto",*editorial.DOMAINS])
+    ap.add_argument("--goal",default="auto",choices=["auto",*editorial.GOALS])
+    ap.add_argument("--rules",choices=["all",*editorial.GROUPS],help="查看整组动作、示例和检查项")
+    ap.add_argument("--creator",type=Path,help="显式指定本地偏好与反馈目录，仅供策划参考")
     args=ap.parse_args()
-    print(json.dumps(brief(args.topic),indent=2,ensure_ascii=False))
+    if args.rules:
+        catalog=editorial.library()
+        result=list(catalog.values()) if args.rules=="all" else catalog[args.rules]
+    else:
+        if not args.topic:ap.error("请提供选题或 --rules 组名")
+        result=brief(args.topic)
+        result["editorial"]=editorial.direction(args.topic,args.domain,args.goal)
+        if args.creator:
+            import creatorlog
+            result["creator_reference"]=creatorlog.context(args.creator)
+    print(json.dumps(result,indent=2,ensure_ascii=False))

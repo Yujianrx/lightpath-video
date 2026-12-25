@@ -1,0 +1,154 @@
+{
+  "title": "同一根绳，能围出更大的菜地吗？",
+  "series": "光迹科普",
+  "note": "几何示意",
+  "theme": "ember",
+  "aspect": "16:9",
+  "chime": false,
+  "speed": 1.05,
+  "follow": "跟着光迹，把数学画出来",
+  "data": {
+    "side": 2
+  },
+  "derive": {
+    "width": "10-side",
+    "area": "side*width",
+    "gap": "25-area"
+  },
+  "rules": [
+    {
+      "when": "1<=side<=9 and side==floor(side)",
+      "message": "取 1 至 9 米的整数边长。"
+    }
+  ],
+  "lab": {
+    "input": "side",
+    "label": "一条边",
+    "unit": "米",
+    "steps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "plot": "rectangle",
+    "question": "周长固定为 20 米，怎样围出最大的长方形？",
+    "metrics": [
+      {
+        "field": "width",
+        "label": "另一条边",
+        "unit": "米"
+      },
+      {
+        "field": "area",
+        "label": "占地面积",
+        "unit": "平方米"
+      },
+      {
+        "field": "gap",
+        "label": "距最大值",
+        "unit": "平方米"
+      }
+    ],
+    "caption": {
+      "$if": "gap==0",
+      "then": "两条边都是 5 米。面积达到 25 平方米，正好围成正方形。",
+      "else": "两边相加总是 10 米。现在围出 {{area}} 平方米，离最大值还差 {{gap}} 平方米。"
+    }
+  },
+  "scenes": [
+    {
+      "chapter": "围菜地",
+      "view": "rope",
+      "headline": "绳子不变，面积会变吗？",
+      "semiperimeter": 10,
+      "start_side": 2,
+      "end_side": 5,
+      "lead": 0.04,
+      "lines": [
+        {
+          "id": "hook",
+          "text": "绳子不变，菜地能变大吗？",
+          "beats": {
+            "stretch": {
+              "word": "变大",
+              "action": "拉动四角，保留原轮廓"
+            }
+          }
+        },
+        {
+          "id": "proof",
+          "text": "同一根二十米的绳子，围出的面积变了。"
+        }
+      ]
+    },
+    {
+      "chapter": "数方格",
+      "view": "rope",
+      "headline": "每一格，都是一平方米",
+      "semiperimeter": 10,
+      "start_side": "{{side}}",
+      "end_side": "{{side}}",
+      "lines": [
+        {
+          "id": "tile",
+          "text": "这边 {{side}} 米，那边 {{width}} 米。",
+          "read": "这边{{side:cn}}米，那边{{width:cn}}米。"
+        },
+        {
+          "id": "size",
+          "text": "数一数，正好 {{area}} 平方米。",
+          "read": "数一数，正好{{area:cn}}平方米。"
+        }
+      ]
+    },
+    {
+      "chapter": "试方形",
+      "view": "rope",
+      "headline": "两边之和，始终是十米",
+      "semiperimeter": 10,
+      "start_side": "{{side}}",
+      "end_side": 5,
+      "lines": [
+        {
+          "id": "move",
+          "text": "再看正方形。两条边都是五米。",
+          "beats": {
+            "stretch": {
+              "word": "正方形",
+              "action": "两边相加不变，移动至等长"
+            }
+          }
+        },
+        {
+          "id": "square",
+          "text": "还是二十米绳子，围出二十五平方米。"
+        }
+      ]
+    },
+    {
+      "chapter": "多大合适",
+      "view": "rope",
+      "headline": "偏离五米，面积就会减少",
+      "semiperimeter": 10,
+      "start_side": 5,
+      "end_side": 4,
+      "tail": 0.7,
+      "lines": [
+        {
+          "id": "ask",
+          "text": "如果一边多一米，另一边少一米呢？"
+        },
+        {
+          "id": "test",
+          "text": "六乘四，二十四。少了一平方米。"
+        }
+      ]
+    }
+  ]
+}

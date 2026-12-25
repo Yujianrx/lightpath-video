@@ -53,6 +53,9 @@ def poster(spec,target,vertical,custom=None):
         for j in range(19):
             d.disc(w-10-i*20,h-10-j*20,3.6,p.highlight,.35*max(0,1-(i+j)/26))
     if custom:custom(d,spec,x,y,size)
+    elif kind=="cafe":
+        import cafestory
+        cafestory.cover(d,x,y,size)
     elif kind in ("members","launch"):mechanisms.emblem(d,kind,x,y,size,.83)
     elif kind=="margin":
         import unitmargin
@@ -192,6 +195,10 @@ def _archive(archive,root,out,spec,raw,art):
                     put("engine/"+f.relative_to(ROOT).as_posix(),f)
         for f in (ROOT/"assets").iterdir():
             if f.is_file() and f.suffix in (".otf",".ttf",".txt",".wav"):put("engine/assets/"+f.name,f)
+        cover=spec.get("cover",{})
+        if (any(scene.get("view")=="cafe" for scene in spec.get("scenes",[]))
+                or any(cfg.get("kind")=="cafe" for cfg in (cover,cover.get("portrait",{}),cover.get("landscape",{})))):
+            put("engine/assets/creamcat.zip",ROOT/"assets/creamcat.zip")
         for f in ["captions.srt","review.json","timing.json","description.md","edition.json","voice.wav",
                   "covers/landscape.png","covers/portrait.png","words.json","dry.wav","mix.json"]:
             if (out/f).exists():put("reference/"+f,out/f)

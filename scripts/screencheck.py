@@ -147,6 +147,12 @@ def _seconds(parts):
     return h * 3600 + m * 60 + s + ms / 1000
 
 
+def caption_units(text):
+    """Use the same width estimate for fast-caption checks before and after encoding."""
+    return sum(1 if unicodedata.east_asian_width(c) in "WF" else .5
+               for c in re.sub(r"<[^>]*>", "", text) if c.isalnum())
+
+
 def _captions(path, cues, duration, fps, report):
     if not path.is_file():
         if cues:
@@ -184,9 +190,7 @@ def _captions(path, cues, duration, fps, report):
                 _issue(report, "srt_sync", f"第 {i} 条字幕时间与口播时间轴不符。", a, b)
             if text.split() != expected.split():
                 _issue(report, "srt_text", f"第 {i} 条字幕文字与时间轴不符。", a, b)
-        # Count half-width words by space on screen. Skip punctuation and tags.
-        n = sum(1 if unicodedata.east_asian_width(c) in "WF" else .5
-                for c in re.sub(r"<[^>]*>", "", text) if c.isalnum())
+        n = caption_units(text)
         cps = n / (b - a)
         highest = max(cps, highest)
         if cps > 9 and (n >= 3 or b - a < .2):

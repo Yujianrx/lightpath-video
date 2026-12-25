@@ -1,0 +1,211 @@
+{
+  "title": "第二杯半价，店里能多赚吗？",
+  "series": "光迹科普",
+  "aspect": "9:16",
+  "theme": "cream",
+  "chime": false,
+  "note": "假设案例",
+  "follow": "关注光迹，一起算清开店的账",
+  "speed": 1.05,
+  "data": {
+    "price": 20,
+    "cost": 6
+  },
+  "derive": {
+    "half": "price // 2",
+    "paid": "price + half",
+    "regular": "2 * price",
+    "gain": "half - cost",
+    "loss": "regular - paid",
+    "needed": "ceil(loss / max(1, gain))",
+    "total": "needed * gain"
+  },
+  "rules": [
+    {
+      "when": "price % 2 == 0 and 0 < price <= 10000 and cost % 1 == 0 and 0 <= cost < half",
+      "message": "本例限偶数元的单杯原价和整数元的每杯变动成本，且半价须高于变动成本。"
+    }
+  ],
+  "scenes": [
+    {
+      "chapter": "一张小票",
+      "view": "cafe",
+      "headline": "第二杯半价",
+      "lead": 0.08,
+      "lines": [
+        {
+          "id": "hook",
+          "text": "第二杯半价，店里能多赚吗？",
+          "beats": {
+            "factor": {
+              "word": "半价",
+              "action": "第二杯落在吧台，亮出半价"
+            }
+          },
+          "sync": "多赚",
+          "pause": 0.18,
+          "emotion": "笑着发问，真心好奇，尾音轻轻扬起"
+        },
+        {
+          "id": "compare",
+          "text": "同样收 {{paid}} 元，不打折，他买几杯？",
+          "read": "同样收{{paid:cn}}元，不打折，他买几杯？",
+          "beats": {
+            "answer": {
+              "word": "{{paid:cn}}元",
+              "action": "两杯的价格汇成实收金额"
+            }
+          },
+          "pause": 0.12,
+          "emotion": "和熟客猜谜，轻快，问到几杯时微微上扬"
+        }
+      ],
+      "tail": 0.065,
+      "shot": "offer",
+      "values": "{{data}}",
+      "alternatives": [
+        {
+          "framing": "counter"
+        },
+        {
+          "framing": "macro"
+        }
+      ]
+    },
+    {
+      "chapter": "临时加购",
+      "view": "cafe",
+      "headline": "原本只买一杯",
+      "lines": [
+        {
+          "id": "cost",
+          "text": "加购多收 {{half}} 元，假设每杯变动成本 {{cost}} 元。",
+          "read": "加购多收{{half:cn}}元，假设每杯变动成本{{cost:cn}}元。",
+          "sync": "变动成本",
+          "emotion": "像在吧台边一起算账，两个数字分开讲清楚"
+        },
+        {
+          "id": "plus",
+          "text": "原本只买一杯，店里就多留 {{gain}} 元。",
+          "read": "原本只买一杯，店里就多留{{gain:cn}}元。",
+          "sync": "多留",
+          "emotion": "算出来了，带着小小的惊喜和笑意"
+        }
+      ],
+      "lead": 0.15,
+      "tail": 0.17,
+      "shot": "add",
+      "values": "{{data}}"
+    },
+    {
+      "chapter": "本来就买",
+      "view": "cafe",
+      "headline": "原本就买两杯",
+      "lines": [
+        {
+          "id": "regular",
+          "text": "原本就买两杯，店里本该收 {{regular}} 元。",
+          "read": "原本就买两杯，店里本该收{{regular:cn}}元。",
+          "sync": "本该",
+          "emotion": "换个情况，语气认真，强调原来就会买两杯"
+        },
+        {
+          "id": "minus",
+          "text": "成本没变，却少收了 {{loss}} 元。",
+          "read": "成本没变，却少收了{{loss:cn}}元。",
+          "sync": "少收",
+          "emotion": "有点意外，带一点惋惜，语尾轻轻落下"
+        }
+      ],
+      "lead": 0.24,
+      "tail": 0.17,
+      "shot": "regular",
+      "values": "{{data}}"
+    },
+    {
+      "chapter": "补回差额",
+      "view": "cafe",
+      "headline": "补回 {{loss}} 元，要几单加购？",
+      "tail": 0.82,
+      "lines": [
+        {
+          "id": "ask",
+          "text": "每单多留 {{gain}} 元，要几单才能补回来？",
+          "read": "每单多留{{gain:cn}}元，要几单才能补回来？",
+          "sync": "回来",
+          "pause": 0.28,
+          "emotion": "请对方一起心算，亲切好奇"
+        },
+        {
+          "id": "threshold",
+          "text": "至少 {{needed}} 单，合计多留 {{total}} 元。",
+          "read": "至少{{needed:cn}}单，合计多留{{total:cn}}元。",
+          "beats": {
+            "factor": {
+              "word": "至少",
+              "action": "出现最少新增单数"
+            },
+            "answer": {
+              "word": "合计",
+              "action": "显示合计贡献毛利增量"
+            }
+          },
+          "pause": 0.21,
+          "emotion": "开心地揭晓答案，数字咬字清楚，干脆收尾"
+        }
+      ],
+      "lead": 0.24,
+      "shot": "threshold",
+      "values": "{{data}}"
+    }
+  ],
+  "lab": {
+    "input": "cost",
+    "label": "每杯变动成本",
+    "unit": "元",
+    "steps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "metrics": [
+      {
+        "field": "needed",
+        "label": "至少加购",
+        "unit": "单"
+      },
+      {
+        "field": "gain",
+        "label": "每次新增",
+        "unit": "元"
+      },
+      {
+        "field": "loss",
+        "label": "原双杯单少收",
+        "unit": "元"
+      }
+    ],
+    "question": "补回一单让利，要几单真加购？",
+    "caption": "一杯原价 {{price}} 元。每次真加购多留 {{gain}} 元，需 {{needed}} 单才能补回原双杯订单少收的 {{loss}} 元。仅比较贡献毛利。"
+  },
+  "cover": {
+    "kind": "cafe",
+    "lines": [
+      "第二杯半价",
+      "店里能多赚吗？"
+    ]
+  },
+  "identity": {
+    "logo": "spark"
+  },
+  "hook": 1,
+  "voice_style": "一位年轻女声，普通话，音色清甜圆润，带着笑意，像一只爱算账的小猫，好奇又俏皮，咬字清晰自然",
+  "voice_seed": 214,
+  "voice_ref": "creamcat.wav"
+}

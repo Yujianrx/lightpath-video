@@ -145,8 +145,15 @@ def plan_delivery(spec):
             plan[i,j]=chunks
     return plan
 
+def _english_line(text):
+    return bool(re.search(r"[a-zA-Z]",text)) and not re.search(r"[\u3400-\u9fff]",text)
+
 def directed_text(style,request):
     text,emotion,focus,_=request
+    if _english_line(text):
+        prompt=", ".join(x.strip(",. ") for x in (style,emotion,f'Emphasize "{focus}"' if focus else "") if x)
+        if text.rstrip('"\'”’')[-1:] not in ",;.!?…":text+="."
+        return f"({prompt}){text}" if prompt else text
     prompt="，".join(x.strip("，。 ") for x in (style,emotion,"重读“"+focus+"”" if focus else "") if x)
     if text[-1] not in "，、,；;。！？.!?…":text+="。"
     return f"({prompt}){text}" if prompt else text
@@ -169,7 +176,12 @@ def synthesize(spec,base,cache,plan,*,take_seed=None):
         with reference.open("rb") as r:ref_key=hashlib.file_digest(r,"sha256").hexdigest()
     else:
         ref_key="design"
-    result={line:cache/(make_id(ref_key,*line)+".wav") for line in spoken}
+    # Invalidate only the lines for which the direction format changed.
+    def recording_id(line):
+        if _english_line(line[0]):
+            return make_id(ref_key,*line,directed_text(style,line))
+        return make_id(ref_key,*line)
+    result={line:cache/(recording_id(line)+".wav") for line in spoken}
     index=backends.portable_index(cache)
     for path in result.values():backends.verify_cached(cache,path,index)
     missing=[s for s in spoken if not result[s].is_file()]
@@ -249,12 +261,20 @@ def recording(path,*,wav_only=False):
     source=np.frombuffer(raw,"<f4")
     return clean(source),quality.diagnostics(source,HZ)
 
+def _draft_seconds(text,speed):
+    """Keep the original Chinese estimate. Count English words instead of letters."""
+    if not re.search(r"[A-Za-z]",text):
+        return max(.45,len(text)/(5*speed))
+    words=re.findall(r"[A-Za-z]+(?:['’][A-Za-z]+)*",text)
+    other=re.findall(r"[\u3400-\u9fff\d]",text)
+    return max(.45,(len(words)/2.8+len(other)/5)/speed)
+
 def assemble(chunks,files):
     """Use identical inter-part silences and positions in auditions and the final cut."""
     pieces=[]; spans=[]; flags=[]; elapsed=0
     for req,gap in chunks:
         if files is None:
-            samples=np.zeros(round(HZ*max(.45,len(req[0])/(5*req[3]))),np.float32)
+            samples=np.zeros(round(HZ*_draft_seconds(req[0],req[3])),np.float32)
         else:
             samples=read_pcm(files[req])
             flags.extend(quality.diagnostics(samples,HZ))

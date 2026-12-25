@@ -2,9 +2,44 @@
 
 # 光迹科普 · Lightpath Video
 
-**只说一句话，AI 就能帮你做出整条动画。** 在 Codex 里描述选题，光迹科普会写脚本、画分镜、配音、剪辑，交付带字幕的中文视频。想改片，接着在原对话里说就行。想亲手调某个镜头，也可以用 Windows 版光迹导演台。
+**说出一个问题，光迹把它讲成一条动画。** 在 Codex 里给一个选题、一篇文章或一张表，光迹会写脚本、画分镜，导出带字幕的成片。支持中文配音、英文配音和双语对话。改数字、换角色、重录一句，接着说就行。
 
-[安装光迹科普技能](#第一次使用) · [看双女声成片](docs/dialogue.mp4?raw=true) · [试剪开场](#同一段对白先让观众听到哪一句) · [了解光迹导演台](#在光迹导演台里改一个镜头)
+[开始使用](#第一次使用) · [听普通话](docs/showcase/lightning-zh.mp3?raw=true) · [听英语](docs/showcase/lightning-en.mp3?raw=true) · [看双语短片](docs/showcase/bilingual.mp4?raw=true) · [光迹导演台](#在光迹导演台里改一个镜头)
+
+> 让奶油猫店长算笔账。第二杯半价，同样收了 30 元，为什么一单多赚 4 元，另一单却少赚 10 元？
+
+[![奶油猫店长举爪指向两张小票，临时加购多留 4 元，原本就买两杯少收 10 元](docs/showcase/cafe.webp)](docs/showcase/cafe.mp4?raw=true)
+
+[看 28.5 秒有声成片](docs/showcase/cafe.mp4?raw=true) · [字幕](docs/showcase/cafe.srt) · [可编辑分镜](assets/cafe/episode.json) · [角色动作与配音](docs/cafe.md) · [建模源码](art/creamcat/README.md)
+
+答案藏在打折前的选择里。顾客原本打算买几杯？奶油猫用爪子把视线引向小票，观众能跟着它一笔笔算出差额。角色有自己的合成声线，眨眼、举爪和摇尾巴由 Blender 制作。日常出片直接用随附的五组动作，无需安装 Blender。
+
+## 第一次使用
+
+1. [下载源码 ZIP](https://github.com/Yujianrx/lightpath-video/archive/refs/heads/main.zip)，解压后把 `lightpath-video-main` 改名为 `lightpath-video`，放进 `~/.codex/skills/`。确认能直接找到 `~/.codex/skills/lightpath-video/SKILL.md`。升级前先备份自己的改动。
+2. 在 Codex 新对话里说出选题，也可以附文章或表格。讲真实门店时请提供时间范围、售价和成本。用假设举例时，片中会注明「假设案例」。
+3. 看完后接着说「保留奶油猫的声音，把每杯成本从 6 元改到 8 元，重新算算要几单加购」。需要换电脑时再说「把可编辑工程也给我」。
+
+首次制作时，Codex 会检查本机的 Python、Skia、FFmpeg、ffprobe 和配音来源。随附的自动配音安装脚本适用于 Windows x64，首次下载约 2.96 GB 的模型权重。已有逐句录音时可以跳过语音模型。详见[安装与预演](#安装与预演)。
+
+默认拿到 **MP4 成片、SRT 字幕、横竖两张封面和作品说明**。工作区保留可编辑工程。不装导演台，也能直接在 Codex 里完成制作、改稿和导出。
+
+## 同一根绳，能多围出多少地？
+
+> 用一根 20 米长的绳子，把长方形围成正方形。让我也能改一条边的长度，看看面积怎么变。
+
+[![长方形的两边从 2 米和 8 米变成 5 米和 5 米，周长保持 20 米，面积从 16 平方米变为 25 平方米](docs/showcase/perimeter.webp)](docs/showcase/perimeter.mp4?raw=true)
+
+[看几何短片](docs/showcase/perimeter.mp4?raw=true) · [字幕](docs/showcase/perimeter.srt) · [可编辑实验](assets/perimeter/episode.json)
+
+加上 `--web`，就能得到一个可离线打开的 HTML 文件。看完动画，可以按章节回看、拖动参数试算。数值一改，原片会暂停，避免旧旁白和新答案对不上。换成 `cafe` 可试奶油猫版第二杯半价，换成 `halfprice` 可看同题流光图解。
+
+```shell
+python -B scripts/studio.py new work/garden --sample perimeter
+python -B scripts/studio.py auto work/garden --height 720 --web --editable
+```
+
+## 改一个数字，结论怎么跟着变？
 
 > 用光迹科普做条动画，讲讲咖啡降价。
 
@@ -15,18 +50,6 @@
 **[播放双女声成片 · 70.7 秒 · 1080p](docs/dialogue.mp4?raw=true)** · [字幕](docs/dialogue.srt) · [片尾预览](docs/follow.mp4?raw=true) · [4∶3 横封](docs/dialogue-landscape.png) · [9∶16 竖封](docs/dialogue-portrait.png)
 
 上方动图为静音节选。完整视频由两位合成女声对话。约第 44 秒那声「哈」是用女声重演的尾音问题，紧接着可以听到单句补录后的效果。
-
-## 第一次使用
-
-1. [下载源码 ZIP](https://github.com/Yujianrx/lightpath-video/archive/refs/heads/main.zip)，解压后把 `lightpath-video-main` 改名为 `lightpath-video`，放进 `~/.codex/skills/`。确认能直接找到 `~/.codex/skills/lightpath-video/SKILL.md`。升级前先备份自己的改动。
-2. 在 Codex 新对话里说出选题，也可以附文章或表格。讲真实门店时请提供时间范围、售价和成本。用假设举例时，片中会注明「假设案例」。
-3. 看完后直接接着说「保留店长的声音，讲解员也换成女声，把多卖 20 杯改成 25 杯」。需要换电脑时再说「把可编辑工程也给我」。
-
-首次制作时，Codex 会检查本机的 Python、Skia、FFmpeg、ffprobe 和配音来源。随附的自动配音安装脚本适用于 Windows x64，首次下载约 2.96 GB 的模型权重。已有逐句录音时可以跳过语音模型。详见[安装与预演](#安装与预演)。
-
-默认拿到 **MP4 成片、SRT 字幕、横竖两张封面和作品说明**。工作区保留可编辑工程。不装导演台，也能直接在 Codex 里完成制作、改稿和导出。
-
-## 改一个数字，结论怎么跟着变？
 
 片中的咖啡店原来卖 100 杯。每杯售价 20 元，变动成本 10 元。降价 2 元后，原来的 100 杯少收 200 元，每多卖一杯能补回 8 元。
 
@@ -60,6 +83,8 @@
 支持 Windows 10 和 11，需要 WebView2。安装包未签名。本地编辑可离线使用，提交制作任务会使用本机登录的 Codex 账号。直接跳转需要安装 Codex 桌面版并在 Windows 注册链接。
 
 ## 从开场到片尾
+
+[选题与创作预设](docs/editorial.md) · [流光动画](docs/ember.md) · [创作者偏好与反馈](docs/creatorlog.md) · [升级路线](docs/roadmap.md)
 
 - **前三秒边说边演。** 说到「一句话」，需求弹出。说到「AI」，图标亮起。说到「做出整条动画」，杯子和金币动起来。[提炼重点](docs/focus.md) · [比较首镜](docs/shotplan.md) · [校准落点](docs/timing.md)
 - **让观众的问题带着故事走。** 给讲解员和店长分别选声线，满意的句子可以锁定。合成句出现明显的孤立尾音等问题时，系统会按条件尝试一次补录。[双人对话](docs/dialogue.md) · [选录与锁定](docs/takes.md)
@@ -209,9 +234,16 @@ python scripts/studio.py render work/counter --art --aspect 9:16 --brand
 
 ## 配音要点
 
+对 Codex 说「用英语讲，中文字幕」或「先用普通话问一遍，再用英语解释」。[闪电与雷声](assets/bilingual/episode.json)用 VoxCPM2 给两个角色分别设置了声线。字幕写在 `text`，需要另读的台词写在 `read`。为每个角色选择匹配语种的 `voice_style`，配音引擎会按原稿朗读，翻译由写稿环节完成。[声音设置](docs/voices.md) · [双语示例字幕](docs/showcase/bilingual.srt)
+
+```shell
+python -B scripts/studio.py new work/lightning --sample bilingual
+python -B scripts/studio.py render work/lightning --height 720
+```
+
 把关键句标为「铺垫、提问、讲解、转折、落点」之一。例如 `{"text":"反而少了两百块。","delivery":"转折","emphasis":"少了"}`。在支持重音同步的图表中，变化可以跟着“少了”出现。没有词时间戳时，程序会标记估算位置。想检查漏读和多读，需提供转写或配置可选的本地语音识别。
 
-- **固定主播**　八折促销样片使用随附的合成男声参考音。首页对话则让讲解员和店长分别使用两种合成女声。自定义 `voice_style` 会停用默认参考音。需要统一音色时，显式指定同一份已授权的 `voice_ref`。
+- **固定主播**　八折促销样片使用随附的合成男声参考音。咖啡降价短片让讲解员和店长分别使用两种合成女声。自定义 `voice_style` 会停用默认参考音。需要统一音色时，显式指定同一份已授权的 `voice_ref`。
 - **分开写和读**　字幕可写“营收涨了 20%”，用 `read` 指定“营收涨了百分之二十”。重音和情绪放在独立字段，尤其留意金额、折扣和多音字。
 - **先听再导出**　试听开场、关键计算与收尾。音色和情绪可能逐句变化。修正漏读或停顿后重新生成音轨、字幕和视频，保持三者同步。
 

@@ -78,6 +78,11 @@ def render_frame(surface,w,h,back,spec,track,index,n,functions):
     x,y,k=cfg.get("camera",(960,505,1.027))
     scale=1+(k-1)*ease(st.u)
     op=min(ease(st.t/.2) if index else 1,ease((st.len-st.t)/.19) if index<len(track["panels"])-1 else 1)
+    # Cut between matched café shots without flashing the underlying stage.
+    if cfg["view"]=="cafe":
+        prev=index>0 and spec["scenes"][index-1]["view"]!="cafe"
+        nxt=index+1<len(spec["scenes"]) and spec["scenes"][index+1]["view"]!="cafe"
+        op=min(ease(st.t/.2) if prev else 1,ease((st.len-st.t)/.19) if nxt else 1)
     place=spec.get("_character",{}).get("position")
     reserve=place in ("left","right") and cfg["view"] not in ("host","training")
     if h>w:
@@ -130,7 +135,8 @@ def review(out,spec,track,functions,*,alignment="off",scene=None):
         render_frame(screen,w,h,back,spec,track,i,n,functions)
         screen.makeImageSnapshot().save(str(snaps/f"{i+1:02d}.png"),sk.kPNG)
     cues=[c for p in track["panels"] for c in p["lines"]]
-    issues=[c["text"] for c in cues if len(c["text"])*30/(c["end"]-c["start"])>8.5]
+    from screencheck import caption_units
+    issues=[c["text"] for c in cues if caption_units(c["text"])*30/(c["end"]-c["start"])>8.5]
     widths=[]
     for i,ch in enumerate(track["chapters"]):
         total=track["panels"][-1]["end"]
@@ -201,6 +207,15 @@ def views_for(spec,directory,art=False):
     views=dict(diagrams.VIEWS)
     views.update({("portrait",k):v for k,v in portrait.VIEWS.items()})
     modules=[layouts,mechanisms]
+    if any(v.get("view")=="trace" for v in spec["scenes"]):
+        import ember
+        modules.append(ember)
+    if any(v.get("view")=="cafe" for v in spec["scenes"]):
+        import cafestory
+        modules.append(cafestory)
+    if any(v.get("view")=="rope" for v in spec["scenes"]):
+        import geometry
+        modules.append(geometry)
     if any(v.get("view")=="training" for v in spec["scenes"]):
         import training
         modules.append(training)
@@ -248,14 +263,14 @@ def commit(directory,old,new):
 def main():
     ap=argparse.ArgumentParser(description="光迹科普 · 从选题到成片")
     ap.add_argument("action",choices=["new","check","review","preview","render","doctor","engines",
-        "pilot","revise","takes","covers","package","deliver","blindtest","publish","auto","templates"]
+        "pilot","revise","takes","covers","package","deliver","blindtest","publish","auto","templates","web","guide"]
         +(["edit"] if (ROOT/"scripts/desk.py").is_file() else []))
     ap.add_argument("project",nargs="?",type=Path)
     ap.add_argument("--seconds",type=float,default=30)
     ap.add_argument("--height",type=int,choices=[540,720,1080,1440,2160])
     ap.add_argument("--rough",action="store_true",help="使用估时，跳过合成")
     ap.add_argument("--art",action="store_true",help="运行经审阅的本地 art.py")
-    ap.add_argument("--sample",nargs="?",const="coffee",choices=["coffee","team","counter","members","launch","host","training","margin"])
+    ap.add_argument("--sample",nargs="?",const="coffee",choices=["coffee","team","counter","members","launch","host","training","margin","halfprice","perimeter","cafe","bilingual"])
     ap.add_argument("--layout",choices=list(layouts.CATALOG),help="从视觉模板新建工程")
     ap.add_argument("--scene",type=int,help="指定试听或关键推演的镜号，从 1 开始")
     ap.add_argument("--theme",choices=list(themes.THEMES))
@@ -271,6 +286,7 @@ def main():
     ap.add_argument("--open",action="store_true",dest="browse")
     ap.add_argument("--output",type=Path,help="auto 的成片交付目录")
     ap.add_argument("--editable",action="store_true",help="随成片提供工程包，默认只保存在工作区")
+    ap.add_argument("--web",action="store_true",help="auto 另交付自带成片的离线互动网页")
     ap.add_argument("--from-project",type=Path,help="从已交付工程包建立独立改稿副本")
     source=ap.add_mutually_exclusive_group()
     source.add_argument("--asr",action="store_true")
@@ -282,6 +298,7 @@ def main():
         blindtest.add_arguments(ap)
     a=ap.parse_args()
     action=a.action
+    if a.web and action!="auto":ap.error("--web 仅用于 auto。单独生成实验页请用 web 命令。")
     if action!="auto" and (a.output or a.editable or a.from_project):
         ap.error("--output、--editable 和 --from-project 只能与 auto 一起使用")
     if action=="auto":
@@ -327,6 +344,17 @@ def main():
         else:shutil.copytree(ROOT/"assets"/(a.sample or "starter"),directory,dirs_exist_ok=True)
         print(directory);return
     old=load(directory/"episode.json")
+    if action in ("web","guide"):
+        if any((a.updates,a.aspect,a.theme,a.engine,a.identity,a.brand,a.minimal,a.hook,a.art)):
+            ap.error("请先保存改稿。web 和 guide 仅读取当前工程，不运行自绘脚本。")
+        import story
+        _,report=story.plan(old,directory)
+        if action=="guide":
+            print(json.dumps(report,ensure_ascii=False,indent=2))
+        else:
+            import webcut
+            print(webcut.standalone(old,directory))
+        return
     raw=casebook.variant(old,a.updates)
     if a.aspect:raw["aspect"]=a.aspect
     if a.engine:

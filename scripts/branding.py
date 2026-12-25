@@ -29,6 +29,9 @@ def draw_follow(d, spec, track, portrait, n):
     import identity
     f = n - track["panels"][-1]["end"]
     label = track["follow"]
+    if spec.get("scenes") and spec["scenes"][-1].get("view")=="cafe" and not spec.get("brand"):
+        import cafestory
+        return cafestory.farewell(d,f,portrait,label)
     closing = track.get("brand", {}).get("closing", "").strip()
     if "关注" in closing or closing == label:
         closing = ""

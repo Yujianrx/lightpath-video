@@ -4,6 +4,15 @@ from ink import *
 
 def validate(v):
     kind=v["view"]
+    if kind=="cafe":
+        import cafestory
+        cafestory.validate(v)
+    if kind=="trace":
+        import ember
+        ember.validate(v)
+    if kind=="rope":
+        import geometry
+        geometry.validate(v)
     count=lambda k,a,b: isinstance(v.get(k),list) and a<=len(v[k])<=b
     finite=lambda z: isinstance(z,(int,float)) and not isinstance(z,bool) and math.isfinite(z)
     if kind in ("bars","flow","stock","funnel","loop","focus") and not str(v.get("headline") or "").strip():
@@ -88,7 +97,12 @@ def flow(d,st,v):
     heading(d,st,v);nodes=v["nodes"];dx=1680/len(nodes)
     for i,label in enumerate(nodes):
         x=120+dx*(i+.5);t=appear(st,i);h=SEA if i==len(nodes)-1 else LILAC
-        if i:arrow(d,(x-dx+79,486),(x-79,486),d.key,4,t,st.t*.74)
+        if i:
+            if d.palette is themes.THEMES["ember"]:
+                import ember
+                ember.light(d,(x-dx+79,486),(x-79,486),t,d.key,-27)
+            else:
+                arrow(d,(x-dx+79,486),(x-79,486),d.key,4,t,st.t*.74)
         d.glow(x,486,165,h,.32*t)
         d.disc(x,486,67,INK,1)
         d.arc(x,486,67,-90,t*360,h,5)

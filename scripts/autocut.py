@@ -152,19 +152,20 @@ def filename(title):
     return s
 
 
-def handoff(folder,destination,title,editable):
+def handoff(folder,destination,title,editable,*,web=None):
     """Publish only complete sets to a new local directory. No remote side effects."""
     name=filename(title)
     files={"episode.mp4":name+".mp4","captions.srt":name+".srt",
            "covers/landscape.png":"横封.png","covers/portrait.png":"竖封.png",
            "description.md":"作品说明.md"}
     if editable:files["project.lightpath"]=name+".lightpath"
+    if web is not None:files["interactive.html"]=name+".html"
     destination.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination) as tmp:
         temp=Path(tmp)/"copy"
         temp.mkdir()
         for src,dst in files.items():
-            shutil.copyfile(folder/src,temp/dst)
+            shutil.copyfile(web if src=="interactive.html" else folder/src,temp/dst)
         for n in range(1,10000):
             target=destination/(name if n==1 else f"{name} - {n}")
             if target.exists() or target.is_symlink():continue
@@ -183,6 +184,9 @@ def prepare_cut(root,checks,args):
     styling=series.report(old,root,fresh=fresh)
     raw=series.apply(old,root,fresh=fresh)
     raw,writing=story.plan(raw,root,fresh=fresh)
+    if getattr(args,"web",False):
+        import webcut
+        webcut.dataset(raw)
     casebook.save(checks/"story-report.json",writing)
     casebook.save(checks/"series-report.json",styling)
     raw,directing=shotplan.plan(raw,root,checks,art=args.art,fresh=fresh,
@@ -242,6 +246,10 @@ def run(args):
     report["file"]=check_final(render,spec,track,args.height or 1080)
     report["opening"]=clean_stills(spec,track,views,checks)
     focus.timeline(writing,track,voice.FPS)
+    if "editorial" in writing:
+        import editorial
+        editorial.timeline(writing,track)
+        casebook.save(checks/"editorial.json",writing["editorial"])
     report["audio_review"]={k:v for k,v in review.items() if k!="details"}
     # An intentional comparison is still visible to the reviewer.
     for row in report["audio_review"]["unresolved"]:
@@ -286,7 +294,15 @@ def run(args):
         report["files"]={}
         casebook.save(checks/"report.json",report)
         raise ValueError("成片未通过解码审片，未交付本版。"+"、".join(audit["errors"]))
-    report["files"]=handoff(render,(args.output or root/"deliveries").resolve(),spec["title"],args.editable)
+    destination=(args.output or root/"deliveries").resolve()
+    if getattr(args,"web",False):
+        import webcut
+        with tempfile.TemporaryDirectory(dir=checks) as temp:
+            web=Path(temp)/"interactive.html"
+            webcut.export(raw,web,render/"episode.mp4",track)
+            report["files"]=handoff(render,destination,spec["title"],args.editable,web=web)
+    else:
+        report["files"]=handoff(render,destination,spec["title"],args.editable)
     casebook.save(checks/"report.json",report)
     print("审片记录",checks/"report.json")
     print("成片",report["files"]["episode.mp4"])

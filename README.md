@@ -2,9 +2,44 @@ English | [简体中文](README.zh-CN.md)
 
 # Lightpath Video · 光迹科普
 
-**Describe a video in one sentence. Codex writes the script, animates the explanation and delivers a narrated video in Chinese.** Revise it in the same conversation, or open a shot in the optional Windows editor and send your changes back to Codex.
+**Turn a question into an animated explainer with Mandarin or English narration.** Describe it in Codex, attach a table or share a draft. Lightpath writes the script, animates the explanation and exports a subtitled video. Change a number or recast a speaker in the same chat.
 
-[Install the Codex skill](#try-it-in-codex) · [Watch the demo](docs/dialogue.mp4?raw=true) · [Compare two openings](#which-line-should-come-first) · [Explore the Windows editor](#edit-a-shot-in-lightpath-director)
+[Get started](#try-it-in-codex) · [Hear English](docs/showcase/lightning-en.mp3?raw=true) · [Hear Mandarin](docs/showcase/lightning-zh.mp3?raw=true) · [Watch both in one clip](docs/showcase/bilingual.mp4?raw=true) · [Windows editor](#edit-a-shot-in-lightpath-director)
+
+> Have the cat café manager explain when a half-price second drink earns the shop more. Show both receipts.
+
+[![The cat manager compares two ¥30 orders. An extra drink adds ¥4 in contribution, while discounting an existing order loses ¥10.](docs/showcase/cafe.webp)](docs/showcase/cafe.mp4?raw=true)
+
+[Watch the 28.5 s short](docs/showcase/cafe.mp4?raw=true) · [Subtitles](docs/showcase/cafe.srt) · [Edit the scene](assets/cafe/episode.json) · [Build the character](art/creamcat/README.md)
+
+The cat points to each receipt with a paw. Both orders cost the customer ¥30. The answer depends on how many drinks they would have bought at full price. The character has a dedicated synthetic voice and [five animated actions](docs/cafe.md). The included frames work without Blender.
+
+## Try it in Codex
+
+1. [Download the source ZIP](https://github.com/Yujianrx/lightpath-video/archive/refs/heads/main.zip). Extract it, rename the folder from `lightpath-video-main` to `lightpath-video` and put it under `~/.codex/skills/`. Check that `~/.codex/skills/lightpath-video/SKILL.md` exists. Back up any local changes before upgrading.
+2. Start a new Codex conversation and ask for a video. You can attach a spreadsheet or article. For a real case, include the period, prices and costs. The skill can also use a clearly marked hypothetical example.
+3. Continue in the same chat. Try “Keep the cat’s voice. Change the cost per cup from ¥6 to ¥8 and recalculate how many extra orders we need.” Ask for the editable project if you want to move it to another computer.
+
+On first use, Codex checks the local environment. Rendering needs Python, Skia, FFmpeg and ffprobe. The included speech installer targets Windows x64 and downloads about 2.96 GB of model weights. Providing a recording for every line lets you skip the speech model. See [setup and voice options](#installation-and-preview).
+
+You get **an MP4, an SRT file, two covers and a description**. The editable project stays in the workspace. You can create, revise and export the entire video in Codex without installing the editor.
+
+## Same rope, different area
+
+> Use a 20-metre loop of rope to show why a square can enclose more space than a narrow rectangle. Let me try other side lengths.
+
+[![A two-by-eight rectangle becomes a five-by-five square. The perimeter stays at 20 metres as the area changes from 16 to 25 square metres.](docs/showcase/perimeter.webp)](docs/showcase/perimeter.mp4?raw=true)
+
+[Watch the geometry short](docs/showcase/perimeter.mp4?raw=true) · [Subtitles](docs/showcase/perimeter.srt) · [Edit the experiment](assets/perimeter/episode.json)
+
+Add `--web` to export a single offline HTML file with the video, chapter navigation and an interactive experiment. Changing a value pauses the original narration so it never describes the wrong result. Use `cafe` for the cat manager or `halfprice` for a diagram of the same offer.
+
+```shell
+python -B scripts/studio.py new work/garden --sample perimeter
+python -B scripts/studio.py auto work/garden --height 720 --web --editable
+```
+
+## What changes when you edit one number?
 
 > 用光迹科普做条动画，讲讲咖啡降价。
 
@@ -15,18 +50,6 @@ Ask for an animation about a coffee price cut. A shop manager tries that prompt 
 **[Watch the two-voice demo · 70.7 s · 1080p](docs/dialogue.mp4?raw=true)** · [Chinese subtitles](docs/dialogue.srt) · [Closing animation](docs/follow.mp4?raw=true) · [Landscape cover](docs/dialogue-landscape.png) · [Portrait cover](docs/dialogue-portrait.png)
 
 The preview loops silently. The full video uses two synthetic female voices. The stray syllable around 44 seconds is a deliberate reenactment so you can hear the difference after a retake.
-
-## Try it in Codex
-
-1. [Download the source ZIP](https://github.com/Yujianrx/lightpath-video/archive/refs/heads/main.zip). Extract it, rename the folder from `lightpath-video-main` to `lightpath-video` and put it under `~/.codex/skills/`. Check that `~/.codex/skills/lightpath-video/SKILL.md` exists. Back up any local changes before upgrading.
-2. Start a new Codex conversation and ask for a video. You can attach a spreadsheet or article. For a real case, include the period, prices and costs. The skill can also use a clearly marked hypothetical example.
-3. Continue in the same chat. Try “Keep the manager’s voice, use a second female voice for the narrator, and change 20 extra cups to 25.” Ask for the editable project if you want to move it to another computer.
-
-On first use, Codex checks the local environment. Rendering needs Python, Skia, FFmpeg and ffprobe. The included speech installer targets Windows x64 and downloads about 2.96 GB of model weights. Providing a recording for every line lets you skip the speech model. See [setup and voice options](#installation-and-preview).
-
-You get **an MP4, an SRT file, two covers and a description**. The editable project stays in the workspace. You can create, revise and export the entire video in Codex without installing the editor.
-
-## What changes when you edit one number?
 
 The shop starts at 100 cups. Each cup sells for ¥20 and costs ¥10 in variable expenses. A ¥2 discount gives up ¥200 on the original orders. Each additional cup now contributes ¥8.
 
@@ -39,7 +62,7 @@ At 25 extra cups the shop recovers its original contribution margin. This says n
 
 ## Which line should come first?
 
-> Make a Chinese café skit. A regular pays ¥18. A friend who hasn’t visited in two months pays ¥9. Try two openings and keep the original cut.
+> Make an animated café skit. A regular pays ¥18. A friend who hasn’t visited in two months pays ¥9. Try two openings and keep the original cut.
 
 One version starts with “How much was yours?” The other opens on both receipts. “Nine.” “I come every day and I paid eighteen!” The half-price coupon explains the difference. When the regular jokes about disappearing for two months, the viewer has a new question. How can the manager give her a reason to return?
 
@@ -60,6 +83,8 @@ Want to hear the same two voices with the revised numbers? Open the video in **�
 The editor has a Chinese interface and requires Windows 10 or 11 with WebView2. The installer is unsigned. Local editing works offline. Sending a task uses your signed-in Codex account. Opening a chat requires the Codex desktop app and its Windows link handler.
 
 ## How the video comes together
+
+[Plan the story](docs/editorial.md) · [Explore the animation style](docs/ember.md) · [Use creator feedback](docs/creatorlog.md) · [Roadmap](docs/roadmap.md)
 
 - **Open with the payoff.** In the first three seconds, the request appears, the AI icon lights up and the animation starts on the corresponding spoken words. [Opening brief](docs/focus.md) · [Shot comparisons](docs/shotplan.md) · [Timing](docs/timing.md)
 - **Let the viewer ask the next question.** Give each speaker a voice, keep good takes and rerecord an individual line. Strong audio warnings can trigger one retry on eligible generated lines. [Dialogue](docs/dialogue.md) · [Takes](docs/takes.md)
@@ -209,9 +234,16 @@ The single-shot audio track is at `work/counter/audition/02/render/voice.wav`, a
 
 ## Narration tips
 
+[Lightning and thunder](assets/bilingual/episode.json) gives each speaker a separate VoxCPM2 voice. Ask for English, Mandarin or both. Use `text` for the caption and `read` for the spoken words. Choose a matching `voice_style` for each language. The engine reads the supplied script and does not translate it. [Voice setup](docs/voices.md) · [Bilingual subtitles](docs/showcase/bilingual.srt)
+
+```shell
+python -B scripts/studio.py new work/lightning --sample bilingual
+python -B scripts/studio.py render work/lightning --height 720
+```
+
 Mark each key sentence as one of 「铺垫、提问、讲解、转折、落点」. For example, `{"text":"反而少了两百块。","delivery":"转折","emphasis":"少了"}`. In charts that support emphasis sync, the change can appear along with “少了”. When word timestamps are unavailable, the program marks the estimated position. To check for skipped or extra words, provide a transcript or configure optional local speech recognition.
 
-- **Keep a consistent narrator**　The 20% discount example uses the included synthetic male reference. In the featured dialogue, the narrator and manager each have their own synthetic female voice. A custom `voice_style` disables the default reference. To keep the voice consistent, explicitly specify the same authorized `voice_ref`.
+- **Keep a consistent narrator**　The 20% discount example uses the included synthetic male reference. In the price-cut dialogue, the narrator and manager each have their own synthetic female voice. A custom `voice_style` disables the default reference. To keep the voice consistent, explicitly specify the same authorized `voice_ref`.
 - **Write and read separately**　A subtitle can read “营收涨了 20%”, while `read` specifies “营收涨了百分之二十”. Put emphasis and emotion in separate fields, and pay particular attention to amounts, discounts, and characters with multiple pronunciations.
 - **Listen before exporting**　Listen to the opening, the key calculations, and the ending. Voice and emotion may vary from sentence to sentence. After fixing skipped words or pauses, regenerate the audio track, subtitles, and video so the three stay in sync.
 

@@ -1,0 +1,217 @@
+{
+  "title": "第二杯半价，店里能多赚吗？",
+  "series": "光迹科普",
+  "aspect": "9:16",
+  "theme": "ember",
+  "chime": false,
+  "note": "假设案例",
+  "follow": "关注光迹，一起算清开店的账",
+  "speed": 1.05,
+  "data": {
+    "price": 20,
+    "cost": 6
+  },
+  "derive": {
+    "half": "price // 2",
+    "paid": "price + half",
+    "regular": "2 * price",
+    "gain": "half - cost",
+    "loss": "regular - paid",
+    "needed": "ceil(loss / max(1, gain))",
+    "total": "needed * gain"
+  },
+  "rules": [
+    {
+      "when": "price % 2 == 0 and 0 < price <= 10000 and cost % 1 == 0 and 0 <= cost < half",
+      "message": "本例限偶数元的单杯原价和整数元的每杯变动成本，且半价须高于变动成本。"
+    }
+  ],
+  "scenes": [
+    {
+      "chapter": "一张小票",
+      "view": "trace",
+      "headline": "第二杯半价",
+      "lead": 0.08,
+      "motif": "latte",
+      "op": "+",
+      "unit": "元",
+      "rows": [
+        [
+          "第一杯",
+          "{{price}}"
+        ],
+        [
+          "第二杯",
+          "{{half}}"
+        ]
+      ],
+      "result_label": "合计实收",
+      "lines": [
+        {
+          "id": "hook",
+          "text": "第二杯半价，店里能多赚吗？",
+          "beats": {
+            "factor": {
+              "word": "半价",
+              "action": "第二杯落在吧台，亮出半价"
+            }
+          }
+        },
+        {
+          "id": "compare",
+          "text": "同样收 {{paid}} 元，不打折，他买几杯？",
+          "read": "同样收{{paid:cn}}元，不打折，他买几杯？",
+          "beats": {
+            "answer": {
+              "word": "{{paid:cn}}元",
+              "action": "两杯的价格汇成实收金额"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "chapter": "临时加购",
+      "view": "trace",
+      "headline": "原本只买一杯",
+      "op": "-",
+      "unit": "元",
+      "signed": true,
+      "rows": [
+        [
+          "加收",
+          "{{half}}"
+        ],
+        [
+          "新增成本",
+          "{{cost}}"
+        ]
+      ],
+      "result_label": "贡献毛利变化",
+      "lines": [
+        {
+          "id": "cost",
+          "text": "加购多收 {{half}} 元，假设每杯变动成本 {{cost}} 元。",
+          "read": "加购多收{{half:cn}}元，假设每杯变动成本{{cost:cn}}元。",
+          "sync": "变动成本"
+        },
+        {
+          "id": "plus",
+          "text": "原本只买一杯，店里就多留 {{gain}} 元。",
+          "read": "原本只买一杯，店里就多留{{gain:cn}}元。",
+          "sync": "多留"
+        }
+      ]
+    },
+    {
+      "chapter": "本来就买",
+      "view": "trace",
+      "headline": "原本就买两杯",
+      "op": "-",
+      "unit": "元",
+      "signed": true,
+      "rows": [
+        [
+          "活动实收",
+          "{{paid}}"
+        ],
+        [
+          "原价合计",
+          "{{regular}}"
+        ]
+      ],
+      "result_label": "贡献毛利变化",
+      "lines": [
+        {
+          "id": "regular",
+          "text": "原本就买两杯，店里本该收 {{regular}} 元。",
+          "read": "原本就买两杯，店里本该收{{regular:cn}}元。",
+          "sync": "本该"
+        },
+        {
+          "id": "minus",
+          "text": "成本没变，却少收了 {{loss}} 元。",
+          "read": "成本没变，却少收了{{loss:cn}}元。",
+          "sync": "少收"
+        }
+      ]
+    },
+    {
+      "chapter": "补回差额",
+      "view": "trace",
+      "headline": "补回 {{loss}} 元，要几单加购？",
+      "op": "*",
+      "unit": "元",
+      "count_unit": "单",
+      "rows": [
+        [
+          "每单多留",
+          "{{gain}}"
+        ],
+        [
+          "至少加购",
+          "{{needed}}"
+        ]
+      ],
+      "result_label": "合计多留",
+      "tail": 0.82,
+      "lines": [
+        {
+          "id": "ask",
+          "text": "每单多留 {{gain}} 元，要几单才能补回来？",
+          "read": "每单多留{{gain:cn}}元，要几单才能补回来？"
+        },
+        {
+          "id": "threshold",
+          "text": "至少 {{needed}} 单，合计多留 {{total}} 元。",
+          "read": "至少{{needed:cn}}单，合计多留{{total:cn}}元。",
+          "beats": {
+            "factor": {
+              "word": "至少",
+              "action": "出现最少新增单数"
+            },
+            "answer": {
+              "word": "合计",
+              "action": "显示合计贡献毛利增量"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "lab": {
+    "input": "cost",
+    "label": "每杯变动成本",
+    "unit": "元",
+    "steps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "metrics": [
+      {
+        "field": "needed",
+        "label": "至少加购",
+        "unit": "单"
+      },
+      {
+        "field": "gain",
+        "label": "每次新增",
+        "unit": "元"
+      },
+      {
+        "field": "loss",
+        "label": "原双杯单少收",
+        "unit": "元"
+      }
+    ],
+    "question": "补回一单让利，要几单真加购？",
+    "caption": "一杯原价 {{price}} 元。每次真加购多留 {{gain}} 元，需 {{needed}} 单才能补回原双杯订单少收的 {{loss}} 元。仅比较贡献毛利。"
+  }
+}

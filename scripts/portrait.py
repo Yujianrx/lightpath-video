@@ -1,20 +1,35 @@
 """1080 × 1920 layouts with their own text, progress and illustration areas."""
 import math
+import re
+import themes
 from ink import PAPER, SOFT, SEA, WARM, LILAC, INK, badge, measure, sat, ease
 from diagrams import arrow, appear
+
+
+_TOKEN = re.compile(r"[+$£¥−-]?[A-Za-z0-9]+(?:[-.'’][A-Za-z0-9]+|(?<=\d)[,:/]\d+)*[%‰]?")
 
 
 def wrap(text, width, size):
     if measure(text,size) <= width:
         return [text]
+    # Keep words, contractions and formatted numbers intact in both scripts.
+    inside = {i for m in _TOKEN.finditer(text) for i in range(m.start()+1,m.end())}
+    def allowed(i):
+        if i in inside:
+            return False
+        left,right=text[:i].rstrip(),text[i:].lstrip()
+        return (left and right and left[-1] not in "([{“‘（"
+                and right[0] not in ",.!?:;%)]}”’）")
+    cuts=[i for i in range(1,len(text)) if allowed(i)]
+    if not cuts:
+        return [text]  # The drawing code scales an unbreakable word to fit.
     # Prefer a balanced break at punctuation without orphaning units or digits.
     def penalty(i):
-        left,right=text[:i],text[i:]
+        left,right=text[:i].rstrip(),text[i:].lstrip()
         return (max(measure(left,size),measure(right,size))
                 + (300 if right[0] in "，。？！、：；%元杯倍个）”" else 0)
-                + (180 if left[-1].isdigit() and right[0].isdigit() else 0)
                 - (140 if left[-1] in "，。！？、；" else 0))
-    i=min(range(1,len(text)),key=penalty)
+    i=min(cuts,key=penalty)
     return [text[:i].strip(),text[i:].strip()]
 
 
@@ -28,7 +43,8 @@ def chrome(d,st,spec):
         lines=wrap(cue["text"],910,56)
         for i,s in enumerate(lines):
             y=1580+78*(i-(len(lines)-1)/2)
-            d.txt(542,y+3,s,56,"#000000","center",limit=922)
+            if spec.get("theme")!="cream":
+                d.txt(542,y+3,s,56,"#000000","center",limit=922)
             d.txt(540,y,s,56,PAPER,"center",limit=922)
     total=st.plan["panels"][-1]["end"]
     d.rect(84,1733,912,7,d.palette.track,4)
@@ -85,7 +101,12 @@ def flow(d,st,v):
     for i,name in enumerate(v["nodes"]):
         y=408+(i+.5)*step
         p=appear(st,i)
-        if i:arrow(d,(210,y-step+72),(210,y-72),LILAC,4,p,st.t*.6)
+        if i:
+            if d.palette is themes.THEMES["ember"]:
+                import ember
+                ember.light(d,(210,y-step+72),(210,y-72),p,d.key,20)
+            else:
+                arrow(d,(210,y-step+72),(210,y-72),LILAC,4,p,st.t*.6)
         h=SEA if i==count-1 else LILAC
         d.arc(210,y,62,-90,p*360,h,5)
         d.txt(210,y-3,f"{i+1:02}",54,PAPER,"center",p,True)

@@ -158,8 +158,17 @@ class Background:
         self.vw,self.vh=(1080,1920) if h>w else (1920,1080)
         surf=s.Surface(w,h);c=surf.getCanvas();c.scale(w/self.vw,h/self.vh)
         d=Brush(c,key,theme);c.clear(color(d.palette.background))
+        if theme=="cream":
+            d.grad(0,0,self.vw,self.vh,"#D7F6EC","#FFEFCE",vertical=True)
+            self.bg=surf.makeImageSnapshot()
+            return
         d.glow(1390*self.vw/1920,425*self.vh/1080,794,"#452784",.37)
         d.glow(285*self.vw/1920,795*self.vh/1080,660,"#132A4E",.32)
+        if theme=="ember":
+            # A single cached wash keeps the foreground motion legible.
+            d.glow(.52*self.vw,.46*self.vh,580,d.palette.track,.21)
+            self.bg=surf.makeImageSnapshot()
+            return
         for j in range(1,40 if h>w else 22):
             for i in range(1,22 if h>w else 40):
                 x=i*48;y=j*48
@@ -172,6 +181,8 @@ class Background:
         d.c.scale(self.vw/self.w,self.vh/self.h)
         d.c.drawImage(self.bg,0,0)
         d.c.restore()
+        if self.theme in ("ember","cream"):
+            return
         wave=[[],[],[],[]]
         for i in range(85):
             x=i*24-38+((sec*8)%24)
@@ -194,7 +205,8 @@ def chrome(d,st,spec):
         if cue["start"]<=n<cue["end"]:
             text=cue["text"]
             if spec.get("burn",True):
-                d.txt(962,931,text,53,"#000000","center",limit=1680)
+                if spec.get("theme")!="cream":
+                    d.txt(962,931,text,53,"#000000","center",limit=1680)
                 d.txt(960,928,text,53,PAPER,"center",limit=1680)
             break
     parts=st.plan["chapters"]
