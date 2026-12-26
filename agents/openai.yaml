@@ -1,4 +1,4 @@
 interface:
   display_name: "光迹科普"
-  short_description: "一句话生成科普动画，支持中英文配音、多角色对话、数据联动和互动实验"
-  default_prompt: "用 $lightpath-video 做条动画，讲讲咖啡每杯便宜两块，为什么多卖 20 杯还可能少赚。"
+  short_description: "从选题、证据和开场设计到科普动画，支持中英文配音和离线互动实验"
+  default_prompt: "用 $lightpath-video 做一条动画，让奶油猫店长用两张小票讲清第二杯半价，附能改每杯成本的互动实验。"

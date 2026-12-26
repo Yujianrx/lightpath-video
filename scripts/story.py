@@ -1,6 +1,6 @@
 """Local, non-generative script planning and proof checks for the writing agent.
 
-A human supplies a topic in chat. Codex authors the creative work. The optional
+A creator or writing assistant supplies the topic and script. The optional
 story.json stays out of the film, subtitles and portable project.
 """
 import argparse
@@ -245,7 +245,7 @@ def plan(raw,root,*,fresh=False):
     return draft,report
 
 if __name__=="__main__":
-    ap=argparse.ArgumentParser(description="为当前 Codex 对话准备不同讲法和画面验证问题。")
+    ap=argparse.ArgumentParser(description="按选题和观众目标准备不同讲法与画面验证问题。")
     import editorial
     ap.add_argument("topic",nargs="?")
     ap.add_argument("--domain",default="auto",choices=["auto",*editorial.DOMAINS])

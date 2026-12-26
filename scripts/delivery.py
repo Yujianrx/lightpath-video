@@ -204,8 +204,8 @@ def _archive(archive,root,out,spec,raw,art):
             if (out/f).exists():put("reference/"+f,out/f)
         put("README.md",data=f"""# {spec['title']}
 
-把这份工程交给 Codex，直接说明修改需求即可续改。原始分镜在 episode.json，reference 中是交付时的参考文件。
+用光迹打开工程，或请能访问本地文件的助手在副本中续改。原始分镜在 episode.json，reference 中是交付时的参考文件。
 
 打开工程时请使用本机安装的光迹引擎。自动导入读取分镜、素材和已录制的语音，跳过包内脚本。改词后需对应语音模型或自备录音。请保管好含原始素材和录音的工程包。
-{"本片含自绘镜头。请让 Codex 先审阅 art.py 和所需素材，再决定是否继续运行。" if art else ""}
+{"本片含自绘镜头。请先审阅 art.py 和所需素材，再决定是否继续运行。" if art else ""}
 """)

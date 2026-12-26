@@ -4,7 +4,7 @@
 
 ## 换机
 
-在 Codex 的 skills 目录解压 `lightpath-video` 整个文件夹。使用 Python 3.12，系统 PATH 需有支持 libx264、AAC 的 ffmpeg 与 ffprobe。以下在技能目录运行，安装时需要网络和适当的目录权限。
+完整解压或克隆 `lightpath-video`，在项目根目录打开终端。可参考[不同助手的使用方法](../docs/quickstart.zh-CN.md)。使用 Python 3.12，系统 PATH 需有支持 libx264、AAC 的 ffmpeg 与 ffprobe。以下在项目根目录运行，安装时需要网络和适当的目录权限。
 
 ```powershell
 python scripts/prepare.py

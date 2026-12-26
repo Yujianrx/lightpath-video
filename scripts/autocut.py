@@ -1,4 +1,4 @@
-"""Non-interactive production for an episode authored by the current Codex conversation."""
+"""Non-interactive production for a storyboard prepared by a creator or a writing assistant."""
 from pathlib import Path
 import json
 import re
